@@ -940,7 +940,8 @@ const fmtN=n=>n==null?'–':n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?Math.r
 const popOf=cn=>(I[cn].pop||[]).reduce((a,p)=>a+p.n,0)||null;
 const hsOf=cn=>{const h=I[cn].hs||[];if(!h.length)return null;const as=h.map(x=>x.asian).filter(x=>x!=null);return{r:h.reduce((s,x)=>s+(x.restaurants||0),0),a:as.length?as.reduce((s,x)=>s+x,0):null}};
 let INC=null,showInc=false,MALLS=[],showMalls=false;const PUR=['#e9e2f2','#b9a3d6','#7e57b0','#3d1a6e'],TIERN=['Value','Middle','Upper-middle','Premium'];
-let VER=1,MODE=1,X2={};const PKS=()=>MODE===2?(X2[city]||[]):C().picks;let mSort='pop', showDist=false, fromLoc=null, distN='all', distLab='both', showNames=true, city='Jeddah', sel=new Set(), showShade=false, showPicks=false, testLL=null, pickedD=null;
+let VER=1,MODE=1,X2={};const enrichP=p=>{const C0=D.cities[city];if(!C0)return {...p,sc2:p.sc||p.idx};let best=null;C0.districts.forEach(d=>{const k=km(d.c,[p.lat,p.lon]);if(!best||k<best.k)best={d,k}});let ti=-1;try{if(best)ti=tierOfD(best.d)}catch(e){}const ts=ti<0?50:[0,33,67,100][ti];return {...p,dn:best&&best.d.en,ti,sc2:Math.round(.65*p.idx+.35*ts)}};
+const PKS=()=>MODE===2?(X2[city]||[]).map(enrichP).sort((a,b)=>b.sc2-a.sc2):C().picks;let mSort='pop', showDist=false, fromLoc=null, distN='all', distLab='both', showNames=true, city='Jeddah', sel=new Set(), showShade=false, showPicks=false, testLL=null, pickedD=null;
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const canvas=L.canvas({padding:0.3,tolerance:3});
 const map=L.map('map',{preferCanvas:true,renderer:canvas,zoomControl:true,attributionControl:false,minZoom:5}).setView([24,45],6);
@@ -1094,7 +1095,7 @@ function drawPicks(){
   L.circle([p.lat,p.lon],{renderer:canvas,radius:5000,color:css('--pick'),weight:1,fillColor:css('--pick'),fillOpacity:.06,interactive:false}).addTo(pk);
   L.marker([p.lat,p.lon],{icon:ic}).on('click',()=>testAt([p.lat,p.lon])).addTo(pk);
   const el=document.createElement('div');el.className='pick';el.tabIndex=0;
-  el.innerHTML=MODE===2?`<div class="num">${i+1}</div><div><p><b>Demand index ${p.idx}/100</b>${p.mall?` · near ${p.mall}`:''}</p><small>${p.n} delivery restaurants within 2 km (${p.asian} Asian) · ${p.bk<30?p.bk+' km from nearest PFC branch':'no PFC branch in this city'}</small></div>`:`<div class="num">${i+1}</div><div><p><b>${p.adds.slice(0,2).join(' / ')}</b></p><small>Reaches ${p.adds.length} uncovered districts: ${p.adds.slice(0,6).join(', ')}${p.adds.length>6?'…':''}</small></div>`;
+  el.innerHTML=MODE===2?`<div class="num">${i+1}</div><div><p><b>Opportunity ${p.sc2}/100</b>${p.mall?` · near ${p.mall}`:''}</p><small>Best fit: <b>${(p.rec||[]).join(' + ')||'–'}</b><br>Demand ${p.idx}/100 · ${p.n} delivery restaurants within 2 km (${p.asian} Asian, ${p.jp??'–'} Japanese, ${p.sa??'–'} Saudi/Arabic)<br>Area income: ${p.ti>=0?TIERN[p.ti]:'no data'}${p.dn?' · '+p.dn:''} · ${p.bk<30?p.bk+' km from nearest PFC branch':'no PFC branch in this city'}</small></div>`:`<div class="num">${i+1}</div><div><p><b>${p.adds.slice(0,2).join(' / ')}</b></p><small>Reaches ${p.adds.length} uncovered districts: ${p.adds.slice(0,6).join(', ')}${p.adds.length>6?'…':''}</small></div>`;
   el.onclick=()=>{if(!showPicks){showPicks=true;document.getElementById('tPicks').checked=true;pk.addTo(map)}map.setView([p.lat,p.lon],12);testAt([p.lat,p.lon])};
   el.onkeydown=e=>{if(e.key==='Enter')el.onclick()};
   box.appendChild(el);
@@ -1102,7 +1103,7 @@ function drawPicks(){
 }
 function counts(cname,locs){let g=0,p=0,x=0;D.cities[cname].districts.forEach(d=>{if(!d.resi)return;const c=covFor(cname,locs,d);c>=.8?g++:c>=.2?p++:x++});return[g,p,x]}
 function kpis(){
- const all=city==='ALL';document.getElementById('kbox').hidden=all;document.getElementById('pbox').hidden=all||!PKS().length;
+ const all=city==='ALL';document.getElementById('kbox').hidden=all;document.getElementById('pbox').hidden=all||(!PKS().length&&!(X2[city]&&X2[city].length));
  hint.textContent=all?'Zoom into a city or pick it from the list to see its districts':'Tap a district for details';
  if(all)return;
  const l=selLocs();const [g,p,x]=counts(city,l);const ok=l.length>0;
@@ -1230,7 +1231,7 @@ document.getElementById('tInc').onchange=e=>{showInc=e.target.checked;const lg=d
 fetch('x2.json').then(r=>r.json()).then(j=>{X2=j;if(MODE===2){drawPicks();refresh()}}).catch(()=>{});
 function setMode(m){MODE=m;document.getElementById('pm1').classList.toggle('on',m===1);document.getElementById('pm2').classList.toggle('on',m===2);
  const t=document.querySelector('#pbox .lbl'),n=document.querySelector('#pbox .note');
- if(m===2){t.textContent='Where to open next · restaurant demand';n.textContent='Ranked by delivery demand: total HungerStation rating counts of restaurants within 2 km (a proxy for how much people order there, not PFC sales). Spots are at least 4 km from any PFC branch and 5 km apart. Not Google data: no $$ or Google reviews. Check rent and the exact site before deciding.'}
+ if(m===2){t.textContent='Where to open next · restaurant demand';n.textContent='Opportunity = 65% delivery demand (HungerStation rating counts within 2 km) + 35% area income tier (from home prices). Real AOV is not available for these cities, so income tier stands in for spend level. Best fit compares nearby cuisines: Baytoti where Saudi/Arabic demand is proven, Maki House where Japanese is thin, WOK where other Asian is thin. Spots are at least 4 km from any PFC branch and 5 km apart. Check rent and the exact site before deciding.'}
  else{t.textContent='Where to open next · coverage gaps';n.textContent=n.dataset.v1}
  showPicks=true;document.getElementById('tPicks').checked=true;pk.addTo(map);drawPicks();refresh()}
 document.getElementById('pm1').onclick=()=>setMode(1);document.getElementById('pm2').onclick=()=>setMode(2);
