@@ -1,0 +1,1338 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>KSA Delivery Coverage</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: control rail on the left, full-height district map on the right; stacks on phones */
+:root{
+ --bg:#f6f4ef;--panel:#ffffff;--ink:#1d2421;--muted:#66706b;--line:#e2ded4;
+ --land:#ebe6da;--landline:#cfc8b8;--accent:#0f6b5c;--accent-soft:#d7ebe6;
+ --good:#2f8a57;--part:#d99a2b;--gap:#c4483a;--pick:#3a3f9e;
+ --sans:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#141816;--panel:#1c211f;--ink:#e7ebe8;--muted:#9aa49f;--line:#2e3532;
+ --land:#232a27;--landline:#3a4440;--accent:#4fc2ac;--accent-soft:#1d3a34;
+ --good:#4fb37a;--part:#e3ad4a;--gap:#e0675a;--pick:#8b90f0;color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#141816;--panel:#1c211f;--ink:#e7ebe8;--muted:#9aa49f;--line:#2e3532;
+ --land:#232a27;--landline:#3a4440;--accent:#4fc2ac;--accent-soft:#1d3a34;
+ --good:#4fb37a;--part:#e3ad4a;--gap:#e0675a;--pick:#8b90f0;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45}
+.wrap{display:grid;grid-template-columns:380px 1fr;height:100%;min-height:600px}
+.rail{overflow:auto;border-right:1px solid var(--line);background:var(--panel);
+ padding-block:18px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px;display:flex;flex-direction:column;gap:18px;min-width:0}
+h1{font-size:20px;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:2px 0 0;font-size:13px}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 11px;font:500 13px var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.chip:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kpi b{display:block;font:500 20px var(--mono);font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi.g b{color:var(--good)}.kpi.p b{color:var(--part)}.kpi.x b{color:var(--gap)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:4px 4px;border-bottom:1px solid var(--line)}
+td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+th.n{text-align:right}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--accent-soft)}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.tag.warn{background:color-mix(in srgb,var(--part) 18%,transparent);color:var(--part)}
+.pick{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.pick:hover{background:var(--accent-soft)}
+.num{width:24px;height:24px;border-radius:50%;background:var(--pick);color:#fff;display:grid;place-items:center;font:500 12px var(--mono)}
+.pick p{margin:0}.pick small{color:var(--muted)}
+.note{font-size:12px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:0}
+.mapbox{position:relative;min-width:0}
+#map{position:absolute;inset:0;background:var(--bg)}
+.legend{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:12px;z-index:500;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;display:grid;gap:4px}
+.legend div{display:flex;align-items:center;gap:6px}
+.sw{width:14px;height:10px;border-radius:2px;display:inline-block}
+.legend.shut{display:none}
+#legbtn{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:12px;z-index:501;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:500 12px var(--sans);color:var(--ink);cursor:pointer}
+.hint{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:12px;z-index:500;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;max-width:calc(100% - 24px)}
+.toggles{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px}.toggles input{accent-color:var(--accent);margin-right:4px}
+#test{display:none}
+#test.on{display:block;border:1px solid var(--pick);border-radius:8px;padding:10px}
+#test h3{margin:0 0 4px;font-size:14px}
+#test button{margin-top:8px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:4px 10px;font:500 12px var(--sans);cursor:pointer}
+/* leaflet minimal */
+.leaflet-container{font-family:var(--sans)}
+.leaflet-tooltip{background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:12px}
+.leaflet-tooltip-top:before{border-top-color:var(--line)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink)}
+.leaflet-control-zoom a{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.leaflet-tooltip.blab{font:600 10px var(--sans);color:var(--ink);background:transparent;border:0;box-shadow:none;padding:0;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
+.leaflet-tooltip.blab:before{display:none}
+@media (max-width:820px){.wrap{grid-template-columns:1fr;height:auto}.rail{border-right:0;order:2;padding-right:max(16px,env(safe-area-inset-right,0px))}.mapbox{height:70vh;order:1}}
+.citysel{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:500 14px var(--sans)}
+.prec{font-size:11px;color:var(--part)}
+.leaflet-tooltip.dlab{background:transparent;border:0;box-shadow:none;padding:0;font:500 8px var(--sans);color:var(--muted);text-align:center;line-height:1.15;text-shadow:0 0 2px var(--bg),0 0 2px var(--bg),0 0 2px var(--bg)}
+.leaflet-tooltip.dlab span{font-size:8px}
+.leaflet-tooltip.dlab:before{display:none}
+.leaflet-tooltip.klab{background:var(--panel);border:1px solid var(--line);border-radius:999px;box-shadow:none;padding:1px 6px;font:500 10px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.leaflet-tooltip.klab:before{display:none}
+.dtab td,.dtab th{padding:5px 3px}.dtab td.n,.dtab th{white-space:nowrap}.dtab{font-size:12px}
+.dtab a{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
+.distctl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:10px;font-size:13px}
+.distctl select{padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:500 13px var(--sans);min-width:0}
+.ccard{margin-top:10px;display:grid;gap:6px}
+.ccard .row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ccard .m{border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
+.ccard .m b{display:block;font:500 16px var(--mono);font-variant-numeric:tabular-nums}
+.ccard .m span{font-size:11px;color:var(--muted)}
+.ccard .sub{font-size:12px;color:var(--muted)}
+.ccard .comp{font-size:12px;font-weight:600;margin-top:2px}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--ink)}
+.loading{opacity:.55;pointer-events:none}
+ul.plain{margin:0;padding-left:18px;font-size:12px;color:var(--muted);display:grid;gap:3px}
+</style>
+<style>/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: url(images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: url(images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: url(images/marker-icon.png);
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+.wrap{grid-template-rows:auto minmax(0,1fr)}.topbar{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--line)}.topbar .tt{font-size:16px}.rail h1{display:none}.vsw{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:min(440px,100%)}.wrap.v2 #kbox,.wrap.v2 #test,.wrap.v2 #distCtl,.wrap.v2 .rail>div:has(#btab),.wrap.v2 .rail>div:has(#ltab),.wrap.v2 .rail>p.note,.wrap.v2 label:has(#tNames),.wrap.v2 label:has(#tShade),.wrap.v2 label:has(#tInc),.wrap.v2 label:has(#tDist){display:none!important}.vsw button{font:inherit;font-weight:700;padding:8px 6px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg,#fff);color:inherit;cursor:pointer;line-height:1.2}.vsw button small{display:block;font-weight:400;font-size:11px;color:var(--muted)}.vsw button.on{border-color:var(--pick,#c2185b);box-shadow:0 0 0 2px var(--pick,#c2185b) inset}@media (max-width:820px){.wrap{grid-template-rows:none}}
+</style>
+<style id="ui2">
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef3f1;--panel:#fff;--ink:#0f201c;--muted:#5d6b66;--line:#dbe4e0;--accent:#0b6b5b;--accent-soft:#e1f3ee;--pick:#e2661f}}
+:root[data-theme="light"]{--bg:#eef3f1;--panel:#fff;--ink:#0f201c;--muted:#5d6b66;--line:#dbe4e0;--accent:#0b6b5b;--accent-soft:#e1f3ee;--pick:#e2661f}
+body{font-size:14px}
+.wrap{grid-template-columns:400px 1fr}
+.topbar{background:linear-gradient(100deg,#082f29,#0b6b5b);color:#fff;border:0;padding:10px 18px;gap:20px;box-shadow:0 2px 10px rgba(8,47,41,.25);position:relative;z-index:900}
+.topbar .tt{font-size:18px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.topbar .tt:before{content:"";width:12px;height:12px;border-radius:50%;background:#7be0c8;box-shadow:0 0 0 4px rgba(123,224,200,.25)}
+.topbar .vsw{margin-left:auto;background:rgba(255,255,255,.12);padding:4px;border-radius:14px;gap:4px;min-width:min(460px,100%)}
+.topbar .vsw button{background:transparent;color:#d9efe9;border:0;border-radius:11px;padding:8px 10px;box-shadow:none}
+.topbar .vsw button small{color:#a9d3c9}
+.topbar .vsw button:hover{background:rgba(255,255,255,.1)}
+.topbar .vsw button.on{background:#fff;color:#08332c;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.topbar .vsw button.on small{color:#4d6b64}
+.rail{background:var(--bg);padding:14px;gap:12px;border-right:1px solid var(--line)}
+.rail>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(15,32,28,.05)}
+.rail>div:first-child{background:transparent;border:0;box-shadow:none;padding:0 2px}
+.rail .sub{font-size:12.5px;line-height:1.4}
+.lbl{font-size:11px;color:var(--accent);letter-spacing:.09em;margin-bottom:10px}
+#csearch{height:46px;padding:0 14px 0 42px;border:1.5px solid var(--line);border-radius:14px;background:#f7faf9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%230b6b5b' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center;font-size:14px;transition:border-color .15s,box-shadow .15s,background-color .15s}
+#csearch:focus{outline:0;background-color:#fff;border-color:var(--accent);box-shadow:0 0 0 4px rgba(11,107,91,.15)}
+#csearch::placeholder{color:#8a9893}
+#cres{border-radius:14px!important;box-shadow:0 12px 30px rgba(8,47,41,.18)!important;border:1px solid var(--line)!important;margin-top:6px}
+#cres>div:hover{background:var(--accent-soft)}
+select.citysel{height:40px;border-radius:12px;border:1.5px solid var(--line);background-color:#f7faf9}
+.chips{gap:7px}
+.chip{padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:#f7faf9;font-weight:600;transition:all .12s}
+.chip:hover{border-color:var(--accent);background:var(--accent-soft)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(11,107,91,.3)}
+.toggles{display:grid;grid-template-columns:1fr;gap:2px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.toggles label{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;cursor:pointer;font-weight:500}
+.toggles label:hover{background:var(--accent-soft)}
+.toggles input[type=checkbox]{width:17px;height:17px;margin:0}
+.kpis{gap:10px}
+.kpi{border:0;border-radius:12px;padding:10px 12px}
+.kpi b{font-size:24px}
+.kpi.g{background:#e4f4ea}.kpi.p{background:#fbf0d9}.kpi.x{background:#fae6e2}
+table{font-size:13px}th{color:var(--accent);border-bottom:2px solid var(--line)}
+tr.click:hover td{background:var(--accent-soft)}
+.pick{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fbfdfc;transition:all .12s}
+.pick:hover{border-color:var(--pick);background:#fff6f0;transform:translateY(-1px);box-shadow:0 4px 12px rgba(226,102,31,.15)}
+.num{background:var(--pick);box-shadow:0 2px 6px rgba(226,102,31,.4)}
+#pbox .vsw button{border:1.5px solid var(--line);border-radius:10px;background:#f7faf9;font-size:13px}
+#pbox .vsw button.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:none}
+.note{border-left:3px solid var(--accent-soft);background:#f7faf9;border-radius:0 8px 8px 0;padding:8px 10px}
+.ccard .m{border:0;background:#f2f7f5;border-radius:12px;padding:8px 10px}
+.ccard .m b{font-size:17px;color:var(--accent)}
+.legend,#legbtn,.hint{border-radius:12px;box-shadow:0 6px 18px rgba(8,47,41,.16);border:1px solid var(--line)}
+#legbtn{font-weight:600;padding:7px 13px}
+.btn{border-radius:10px;border:1.5px solid var(--line);padding:6px 12px;font-weight:600}
+.btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+.leaflet-control-zoom{border:0!important;box-shadow:0 6px 18px rgba(8,47,41,.16)!important;border-radius:12px!important;overflow:hidden}
+.leaflet-control-zoom a{width:34px!important;height:34px!important;line-height:34px!important}
+.leaflet-popup-content-wrapper{border-radius:14px;box-shadow:0 10px 28px rgba(8,47,41,.22)}
+.leaflet-tooltip{border-radius:10px;box-shadow:0 6px 16px rgba(8,47,41,.16)}
+.rail::-webkit-scrollbar{width:8px}.rail::-webkit-scrollbar-thumb{background:#c5d3ce;border-radius:8px}
+@media (max-width:820px){.topbar .vsw{margin-left:0;min-width:100%}.wrap{grid-template-columns:1fr}}
+</style>
+<div class="wrap">
+<header class="topbar"><b class="tt">KSA Delivery Coverage<small style="font-weight:400;opacity:.75;font-size:12px;margin-left:4px">Premium Food Company</small></b><div class="vsw" role="tablist" aria-label="Design version"><button id="v1" role="tab">Version 1<small>Classic design</small></button><button id="v2" class="on" role="tab">Version 2<small>New design</small></button></div></header>
+<aside class="rail">
+ <div>
+  <h1>KSA Delivery Coverage</h1>
+  <p class="sub">Premium Food Company · 5 km delivery radius · 149 Saudi cities · population and HungerStation market data</p>
+ </div>
+ <div>
+  <p class="lbl">City</p>
+  <div style="position:relative;margin-bottom:8px"><input id="csearch" type="search" autocomplete="off" placeholder="Search city · ابحث عن مدينة (e.g. Hail, حائل, Sakaka)" class="citysel" aria-label="Search city"><div id="cres" hidden style="position:absolute;left:0;right:0;top:100%;z-index:2000;max-height:260px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);margin-top:2px"></div></div>
+  <select class="citysel" id="city" aria-label="City"></select>
+  <script>
+  (function(){var inp=document.getElementById('csearch'),box=document.getElementById('cres');
+  function norm(s){return (s||'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'').trim()}
+  function list(){var out=[];var sel=document.getElementById('city');
+   for(var i=0;i<sel.options.length;i++){var o=sel.options[i];if(o.value==='ALL')continue;var ar='';try{ar=(I[o.value]&&I[o.value].ar)||''}catch(e){}out.push({v:o.value,t:o.textContent,ar:ar,k:norm(o.value+' '+ar)})}return out}
+  function show(){var q=norm(inp.value);if(!q){box.hidden=true;return}
+   var L=list().filter(function(c){return c.k.indexOf(q)>-1}).sort(function(a,b){return (a.k.indexOf(q)===0?0:1)-(b.k.indexOf(q)===0?0:1)}).slice(0,12);
+   box.innerHTML=L.length?'':'<div style="padding:8px 10px;color:var(--muted)">No city found</div>';
+   L.forEach(function(c){var d=document.createElement('div');d.style.cssText='padding:8px 10px;cursor:pointer;border-bottom:1px solid var(--line)';d.innerHTML='<b>'+c.v+'</b>'+(c.ar?' · '+c.ar:'')+'<br><small style="color:var(--muted)">'+c.t.replace(c.v,'').replace(/^ · /,'')+'</small>';
+    d.onmousedown=function(e){e.preventDefault();go(c.v)};box.appendChild(d)});box.hidden=false}
+  function go(v){var sel=document.getElementById('city');sel.value=v;sel.dispatchEvent(new Event('change'));inp.value='';box.hidden=true;inp.blur()}
+  inp.addEventListener('input',show);inp.addEventListener('focus',show);inp.addEventListener('blur',function(){setTimeout(function(){box.hidden=true},150)});
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){var f=box.firstElementChild;if(f&&f.onmousedown)f.onmousedown({preventDefault:function(){}})}});
+  })();
+  </script>
+  <div id="cityCard" class="ccard"></div>
+ </div>
+ <div>
+  <p class="lbl">Brands · pick one or more</p>
+  <div class="chips" id="chips"></div>
+  <div class="toggles">
+   <label><input type="checkbox" id="tNames" checked> District names</label>
+   <label><input type="checkbox" id="tShade" checked> Coverage shading</label>
+   <label><input type="checkbox" id="tInc"> Shade by income tier</label>
+   <label><input type="checkbox" id="tMalls" checked> Malls</label>
+   <label><input type="checkbox" id="tLm"> Landmarks · hospitals, schools, parks…</label>
+   <div id="lmOpt" hidden style="display:none;grid-template-columns:1fr 1fr;gap:2px 10px;padding:2px 8px 6px 34px;font-size:13px">
+    <label><input type="checkbox" class="lmT" data-t="hospital" checked> <i class="lmd" style="background:#d32f2f"></i>Hospitals</label>
+    <label><input type="checkbox" class="lmT" data-t="univ" checked> <i class="lmd" style="background:#1565c0"></i>Universities &amp; colleges</label>
+    <label><input type="checkbox" class="lmT" data-t="school"> <i class="lmd" style="background:#f9a825"></i>Schools</label>
+    <label><input type="checkbox" class="lmT" data-t="park" checked> <i class="lmd" style="background:#2e7d32"></i>Parks &amp; gardens</label>
+    <label><input type="checkbox" class="lmT" data-t="other" checked> <i class="lmd" style="background:#7b1fa2"></i>Airports, stadiums, attractions</label>
+   </div>
+   <label><input type="checkbox" id="tRest"> Restaurants · top 15 cities (HungerStation)</label>
+   <label id="restOpt" hidden><input type="checkbox" id="tRestA"> Asian only</label>
+   <select id="restCat" hidden class="citysel" style="margin-top:2px" aria-label="Cuisine"></select>
+   <label><input type="checkbox" id="tDist"> Distances between branches</label>
+   <label><input type="checkbox" id="tPicks"> Suggested new spots</label>
+  </div>
+  <div class="distctl" id="distCtl" hidden>
+   <label for="distN">Connect each branch to</label>
+   <select id="distN"><option value="all" selected>All branches</option><option value="2">2 nearest</option><option value="1">Nearest only</option></select>
+   <label for="distLab">Line labels</label>
+   <select id="distLab"><option value="both" selected>Km + driving time</option><option value="km">Straight km</option><option value="drive">Driving km</option><option value="time">Driving time</option></select>
+  </div>
+ </div>
+ <div id="kbox">
+  <p class="lbl">Residential districts reached <span id="bname"></span></p>
+  <div class="kpis">
+   <div class="kpi g"><b id="k1">–</b><span>Covered ≥80%</span></div>
+   <div class="kpi p"><b id="k2">–</b><span>Partly 20–80%</span></div>
+   <div class="kpi x"><b id="k3">–</b><span>Not covered</span></div>
+  </div>
+ </div>
+ <div id="test"></div>
+ <div>
+  <p class="lbl" id="btl">Coverage by brand</p>
+  <table id="btab"><thead></thead><tbody></tbody></table>
+ </div>
+ <div id="pbox">
+  <p class="lbl">Where to open next · all brands</p>
+  <p class="note">Ranked by uncovered residential area inside a new 5 km circle (all brands combined). Industrial zones, airports and far outskirts are excluded. Area is a proxy, not population, so check each spot against your order and demand data.</p>
+  <div id="picks"></div>
+  <p class="lbl" style="margin-top:12px">Suggest spots by</p>
+  <div class="vsw" style="min-width:0;margin-bottom:10px"><button id="pm1" class="on" type="button">Coverage gaps</button><button id="pm2" type="button">Restaurant demand</button></div>
+ </div>
+ <div>
+  <p class="lbl">Branches <span id="brn"></span></p>
+  <table id="ltab"><thead><tr><th>Location</th><th class="n">Districts</th><th class="n">Overlap</th></tr></thead><tbody></tbody></table>
+  <p class="note" style="margin-top:8px">Overlap = other selected branches within 10 km, so their 5 km circles intersect. High overlap means shared customers.</p>
+ </div>
+ <div>
+  <p class="lbl">Placement notes</p>
+  <ul class="plain">
+   <li>Solid pins are your exact Google Maps locations. Hollow pins are approximate because that row had no pin: they sit at the middle of the district (Dammam at the city centre).</li>
+   <li>Approximate today: Dammam, Jeddah Al Baghdadiyah, Al Hamdaniyah, Al Samer, Al Yaqoot, Al Khalidiyah, Riyadh Al Rawabi and Dhahrat Laban.</li>
+   <li>Where one brand had no pin but another brand had a pin for the same branch name (for example Baytoti Sari), the pin is shared.</li>
+   <li>Pins within 300 m of each other count as one kitchen. Same name but far apart stays separate, for example RR Al Marwah and RR Al Awali.</li>
+   <li>HS ONLY and unnamed rows that had a pin are on the map, named after the district they sit in. Town Square and NOT OPERATING rows had no pin and are left off.</li>
+  </ul>
+ </div>
+</aside>
+<div class="mapbox">
+ <div id="map" role="application" aria-label="Map of districts with branch delivery circles"></div>
+ <div class="hint" id="hint">Tap a district for details</div>
+ <div class="legend">
+  <div><span class="sw" style="background:var(--good)"></span>Covered</div>
+  <div><span class="sw" style="background:var(--part)"></span>Partly covered</div>
+  <div><span class="sw" style="background:var(--gap)"></span>Not covered</div>
+  <div><span class="sw" style="background:var(--pick)"></span>Suggested / test spot</div>
+  <div id="mallLeg"><span class="sw" style="background:#e08a00;border-radius:3px"></span>Mall</div>
+  <div id="incLeg" hidden style="flex-direction:column;align-items:flex-start;gap:3px;border-top:1px solid var(--line);padding-top:4px"></div>
+ </div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const D={"loc":{"Al Ahsa · Ayn Najm":{"c":[25.39426,49.55996],"city":"Al Ahsa","prec":"pin · in As Salam 1st"},"Dammam · City":{"c":[26.36639,50.07022],"city":"Dammam & Khobar","prec":"pin · branch directory"},"Jazan · City":{"c":[16.92576,42.54661],"city":"Jazan","prec":"pin"},"Jeddah · Al Baghdadiyah":{"c":[21.50156,39.18282],"city":"Jeddah","prec":"pin · branch directory"},"Jeddah · Al Hamdaniyah":{"c":[21.7495,39.18875],"city":"Jeddah","prec":"pin · branch directory"},"Jeddah · Al Marwah":{"c":[21.62217,39.19783],"city":"Jeddah","prec":"pin · in Al Marwah"},"Jeddah · Al Muhammadiyah":{"c":[21.66272,39.12256],"city":"Jeddah","prec":"pin · in Al Muhammadiyah"},"Jeddah · Sari St. / Al Salamah":{"c":[21.57881,39.15554],"city":"Jeddah","prec":"pin · in As Salamah"},"Jeddah · Al Samer":{"c":[21.57681,39.24069],"city":"Jeddah","prec":"pin · branch directory"},"Jeddah · Al Sanabel":{"c":[21.39992,39.28142],"city":"Jeddah","prec":"pin · in As Sanabel"},"Jeddah · Obhur Al Shamaliyah":{"c":[21.7495,39.11342],"city":"Jeddah","prec":"pin · in Abhur Ash Shamaliyah"},"Jeddah · Al Yaqoot":{"c":[21.79946,39.08417],"city":"Jeddah","prec":"pin · branch directory"},"Jeddah · Red Sea Mall":{"c":[21.62873,39.11146],"city":"Jeddah","prec":"pin · in Ash Shati"},"Khamis Mushait · Ash Shifa":{"c":[18.27722,42.72449],"city":"Abha & Khamis Mushait","prec":"pin · in Ash Shifa"},"Khobar · Al Hizam Al Akhdar":{"c":[26.30361,50.20536],"city":"Dammam & Khobar","prec":"pin · in Al Hizam Al Akhdar"},"Madinah · Al Difaa":{"c":[24.45857,39.54475],"city":"Madinah","prec":"pin · in Ad Difa"},"Madinah · Al Mabuth":{"c":[24.47515,39.65987],"city":"Madinah","prec":"pin · in Al Mabuth"},"Makkah · Al Awali":{"c":[21.35601,39.88067],"city":"Makkah","prec":"pin · in Al Awali"},"Makkah · Al Shara'i":{"c":[21.47284,39.92745],"city":"Makkah","prec":"pin · in Al Khadra"},"Makkah · Al Shawqiyah":{"c":[21.38245,39.79554],"city":"Makkah","prec":"pin · in Ash Shawqiyah"},"Buraidah · Ar Rayyan":{"c":[26.40574,43.91286],"city":"Buraidah","prec":"pin · in Ar Rayyan"},"Riyadh · Al Ghadeer":{"c":[24.78521,46.66022],"city":"Riyadh","prec":"pin · in Al Ghadeer"},"Riyadh · Al Khaleej":{"c":[24.77651,46.78918],"city":"Riyadh","prec":"pin · in Al Khaleej"},"Riyadh · Al Rawabi":{"c":[24.68244,46.77781],"city":"Riyadh","prec":"pin · branch directory"},"Riyadh · Al Suwaidi":{"c":[24.5892,46.67042],"city":"Riyadh","prec":"pin · in Al Suwaidi"},"Riyadh · Al Sulaimaniyah":{"c":[24.69923,46.68947],"city":"Riyadh","prec":"pin · in Al Olaya"},"Riyadh · Al Malqa":{"c":[24.80202,46.60211],"city":"Riyadh","prec":"pin · in Al Malqa"},"Riyadh · Irqah":{"c":[24.69335,46.60521],"city":"Riyadh","prec":"pin · in Irqah"},"Riyadh · Al Nuzha (Othman)":{"c":[24.76543,46.71372],"city":"Riyadh","prec":"pin · in Al Nuzha"},"Riyadh · Qurtubah":{"c":[24.80672,46.73654],"city":"Riyadh","prec":"pin · in Qurtubah"},"Riyadh · Riyadh Park":{"c":[24.75575,46.63022],"city":"Riyadh","prec":"pin · in Al Aqeeq"},"Taif · Al Qutbiyyah":{"c":[21.27922,40.44559],"city":"Taif","prec":"pin · in Al Jal"},"Jeddah · Al Salamah":{"c":[21.58217,39.1551],"city":"Jeddah","prec":"pin · in As Salamah"},"Jeddah · Al Khalidiyah":{"c":[21.55884,39.13942],"city":"Jeddah","prec":"pin · branch directory"},"Jeddah · Al Naseem":{"c":[21.51095,39.23164],"city":"Jeddah","prec":"pin · in Al Naseem"},"Jeddah · Al Aziziyah (HS only)":{"c":[21.54848,39.21284],"city":"Jeddah","prec":"pin · in Al Aziziyah"},"Jeddah · Al Waha":{"c":[21.56293,39.24481],"city":"Jeddah","prec":"pin · in Al Wahah"},"Jeddah · Al Zahra":{"c":[21.58888,39.13153],"city":"Jeddah","prec":"pin · in Az Zahra"},"Riyadh · Dhahrat Laban":{"c":[24.69335,46.60521],"city":"Riyadh","prec":"pin · branch directory"},"Abha · Al Mansak":{"c":[18.21628,42.54585],"city":"Abha & Khamis Mushait","prec":"pin · in Al Muruj"},"Jeddah · Al Marwah (2)":{"c":[21.62441,39.21018],"city":"Jeddah","prec":"pin · in Al Marwah"},"Jeddah · Al Fayhaa":{"c":[21.5061,39.2181],"city":"Jeddah","prec":"pin · in Al Fayha"},"Jeddah · North of city (HS only)":{"c":[21.94197,38.95222],"city":"Jeddah","prec":"pin"},"Makkah · Al Awali (2)":{"c":[21.3501,39.90646],"city":"Makkah","prec":"pin · in Al Awali"},"Jeddah · Az Zahra (unnamed)":{"c":[21.58274,39.14104],"city":"Jeddah","prec":"pin · in Az Zahra"},"Jeddah · Al Muhammadiyah (2)":{"c":[21.65133,39.13824],"city":"Jeddah","prec":"pin · in Al Muhammadiyah"}},"brands":{"Baytoti":["Al Ahsa · Ayn Najm","Buraidah · Ar Rayyan","Dammam · City","Jazan · City","Jeddah · Al Baghdadiyah","Jeddah · Al Hamdaniyah","Jeddah · Al Marwah","Jeddah · Al Muhammadiyah","Jeddah · Al Samer","Jeddah · Al Sanabel","Jeddah · Al Yaqoot","Jeddah · Obhur Al Shamaliyah","Jeddah · Red Sea Mall","Jeddah · Sari St. / Al Salamah","Khamis Mushait · Ash Shifa","Khobar · Al Hizam Al Akhdar","Madinah · Al Difaa","Madinah · Al Mabuth","Makkah · Al Awali","Makkah · Al Shara'i","Makkah · Al Shawqiyah","Riyadh · Al Ghadeer","Riyadh · Al Khaleej","Riyadh · Al Malqa","Riyadh · Al Nuzha (Othman)","Riyadh · Al Rawabi","Riyadh · Al Sulaimaniyah","Riyadh · Al Suwaidi","Riyadh · Irqah","Riyadh · Qurtubah","Riyadh · Riyadh Park","Taif · Al Qutbiyyah"],"Maki House":["Al Ahsa · Ayn Najm","Buraidah · Ar Rayyan","Dammam · City","Jazan · City","Jeddah · Al Aziziyah (HS only)","Jeddah · Al Hamdaniyah","Jeddah · Al Khalidiyah","Jeddah · Al Marwah","Jeddah · Al Muhammadiyah","Jeddah · Al Naseem","Jeddah · Al Waha","Jeddah · Al Yaqoot","Jeddah · Al Zahra","Jeddah · Obhur Al Shamaliyah","Jeddah · Red Sea Mall","Jeddah · Sari St. / Al Salamah","Khamis Mushait · Ash Shifa","Khobar · Al Hizam Al Akhdar","Madinah · Al Difaa","Madinah · Al Mabuth","Makkah · Al Awali","Makkah · Al Shara'i","Makkah · Al Shawqiyah","Riyadh · Al Ghadeer","Riyadh · Al Khaleej","Riyadh · Al Malqa","Riyadh · Al Nuzha (Othman)","Riyadh · Al Sulaimaniyah","Riyadh · Al Suwaidi","Riyadh · Dhahrat Laban","Riyadh · Qurtubah","Riyadh · Riyadh Park","Taif · Al Qutbiyyah"],"RR":["Abha · Al Mansak","Al Ahsa · Ayn Najm","Buraidah · Ar Rayyan","Dammam · City","Jazan · City","Jeddah · Al Aziziyah (HS only)","Jeddah · Al Fayhaa","Jeddah · Al Hamdaniyah","Jeddah · Al Khalidiyah","Jeddah · Al Marwah (2)","Jeddah · Al Muhammadiyah","Jeddah · Al Naseem","Jeddah · Al Waha","Jeddah · Al Yaqoot","Jeddah · Al Zahra","Jeddah · North of city (HS only)","Jeddah · Obhur Al Shamaliyah","Jeddah · Red Sea Mall","Jeddah · Sari St. / Al Salamah","Khamis Mushait · Ash Shifa","Khobar · Al Hizam Al Akhdar","Madinah · Al Difaa","Madinah · Al Mabuth","Makkah · Al Awali (2)","Makkah · Al Shara'i","Makkah · Al Shawqiyah","Riyadh · Al Ghadeer","Riyadh · Al Khaleej","Riyadh · Al Malqa","Riyadh · Al Nuzha (Othman)","Riyadh · Al Sulaimaniyah","Riyadh · Al Suwaidi","Riyadh · Dhahrat Laban","Riyadh · Qurtubah","Riyadh · Riyadh Park","Taif · Al Qutbiyyah"],"WOK":["Abha · Al Mansak","Al Ahsa · Ayn Najm","Buraidah · Ar Rayyan","Dammam · City","Jazan · City","Jeddah · Al Baghdadiyah","Jeddah · Al Fayhaa","Jeddah · Al Hamdaniyah","Jeddah · Al Marwah","Jeddah · Al Muhammadiyah","Jeddah · Al Samer","Jeddah · Al Sanabel","Jeddah · Al Yaqoot","Jeddah · Az Zahra (unnamed)","Jeddah · North of city (HS only)","Jeddah · Obhur Al Shamaliyah","Jeddah · Red Sea Mall","Jeddah · Sari St. / Al Salamah","Khamis Mushait · Ash Shifa","Khobar · Al Hizam Al Akhdar","Madinah · Al Difaa","Madinah · Al Mabuth","Makkah · Al Awali","Makkah · Al Shara'i","Makkah · Al Shawqiyah","Riyadh · Al Ghadeer","Riyadh · Al Khaleej","Riyadh · Al Malqa","Riyadh · Al Nuzha (Othman)","Riyadh · Al Rawabi","Riyadh · Al Sulaimaniyah","Riyadh · Al Suwaidi","Riyadh · Irqah","Riyadh · Qurtubah","Riyadh · Riyadh Park","Taif · Al Qutbiyyah"],"Indo Makan":["Jeddah · Al Baghdadiyah","Jeddah · Al Marwah","Jeddah · Al Muhammadiyah","Jeddah · Al Salamah","Jeddah · Obhur Al Shamaliyah","Madinah · Al Difaa","Madinah · Al Mabuth","Makkah · Al Awali","Makkah · Al Shawqiyah","Riyadh · Al Ghadeer","Riyadh · Al Sulaimaniyah","Riyadh · Qurtubah","Taif · Al Qutbiyyah"],"Podomoro":["Jeddah · Al Baghdadiyah","Jeddah · Al Muhammadiyah","Jeddah · Red Sea Mall","Madinah · Al Mabuth","Makkah · Al Awali","Makkah · Al Shawqiyah","Riyadh · Riyadh Park"],"Mahra":["Jeddah · Al Muhammadiyah","Jeddah · Al Salamah","Madinah · Al Mabuth","Makkah · Al Awali","Taif · Al Qutbiyyah"],"Zoud":["Jeddah · Al Muhammadiyah (2)"],"Asian Hub":["Riyadh · Riyadh Park"]},"index":{"Riyadh":{"file":"c/riyadh.json","ids":["3"],"region":"Riyadh","ar":"الرياض","center":[24.7,46.7333],"bbox":[24.36422,46.39922,25.13452,47.28186],"nd":189,"branch":true,"pop":[{"name":"Riyadh","n":7000100,"lvl":"city"}],"hs":[{"name":"Riyadh","restaurants":13673,"brands":5356,"asian":604,"jp":213,"cn":187,"ko":38,"th":16,"id":18,"sa":316,"own":46,"pending":false,"est":false}]},"Jeddah":{"file":"c/jeddah.json","ids":["18"],"region":"Makkah","ar":"جدة","center":[21.4882,39.1809],"bbox":[21.06154,38.99359,21.9837,39.48137],"nd":170,"branch":true,"pop":[{"name":"Jeddah","n":3712917,"lvl":"city"}],"hs":[{"name":"Jeddah","restaurants":5629,"brands":2932,"asian":267,"jp":67,"cn":78,"ko":4,"th":12,"id":37,"sa":129,"own":52,"pending":false,"est":false}]},"Makkah":{"file":"c/makkah.json","ids":["6"],"region":"Makkah","ar":"مكة المكرمة","center":[21.4272,39.8435],"bbox":[21.26608,39.66626,21.56283,40.01365],"nd":68,"branch":true,"pop":[{"name":"Makkah","n":2385509,"lvl":"city"}],"hs":[{"name":"Makkah","restaurants":1309,"brands":872,"asian":44,"jp":8,"cn":9,"ko":0,"th":3,"id":15,"sa":47,"own":6,"pending":false,"est":false}]},"Madinah":{"file":"c/madinah.json","ids":["14"],"region":"Madinah","ar":"المدينة المنورة","center":[24.4706,39.6078],"bbox":[23.90875,39.17404,24.87828,40.56644],"nd":118,"branch":true,"pop":[{"name":"Madinah","n":1411599,"lvl":"city"}],"hs":[{"name":"Madinah","restaurants":1777,"brands":1112,"asian":68,"jp":13,"cn":29,"ko":1,"th":4,"id":7,"sa":41,"own":14,"pending":false,"est":false}]},"Taif":{"file":"c/taif.json","ids":["5"],"region":"Makkah","ar":"الطائف","center":[21.2685,40.4167],"bbox":[21.07229,40.30367,21.64023,40.86266],"nd":118,"branch":true,"pop":[{"name":"Taif","n":563282,"lvl":"city"}],"hs":[{"name":"Taif","restaurants":1077,"brands":661,"asian":36,"jp":3,"cn":16,"ko":1,"th":2,"id":4,"sa":19,"own":6,"pending":false,"est":false}]},"Dammam & Khobar":{"file":"c/dammam-khobar.json","ids":["13","31"],"region":"Eastern Province","ar":"الدمام / الخبر","center":[26.3764,50.16],"bbox":[25.93555,49.81528,26.48551,50.22508],"nd":131,"branch":true,"pop":[{"name":"Dammam","n":1386671,"lvl":"city"},{"name":"Khobar","n":409549,"lvl":"city"}],"hs":[{"name":"Dammam","restaurants":2961,"brands":2020,"asian":90,"jp":36,"cn":30,"ko":8,"th":1,"id":0,"sa":85,"own":4,"pending":false,"est":false},{"name":"Khobar","restaurants":2178,"brands":1739,"asian":121,"jp":50,"cn":23,"ko":12,"th":3,"id":3,"sa":92,"own":4,"pending":false,"est":false}]},"Al Ahsa":{"file":"c/al-ahsa.json","ids":["12","2748"],"region":"Eastern Province","ar":"الهفوف / المبرز","center":[25.3863,49.5954],"bbox":[25.27795,49.47099,25.47991,49.66856],"nd":153,"branch":true,"pop":[{"name":"Al Ahsa (Hofuf + Mubarraz)","n":1104267,"lvl":"gov"}],"hs":[{"name":"Al Hofuf","restaurants":946,"brands":792,"asian":32,"jp":16,"cn":9,"ko":3,"th":1,"id":1,"sa":24,"own":0,"pending":false,"est":false},{"name":"Al Mubarraz","restaurants":752,"brands":653,"asian":30,"jp":16,"cn":11,"ko":7,"th":0,"id":0,"sa":16,"own":4,"pending":false,"est":false},{"name":"Ahsa","restaurants":139,"brands":123,"asian":1,"jp":0,"cn":0,"ko":1,"th":0,"id":0,"sa":1,"own":0,"pending":false,"est":false}]},"Jazan":{"file":"c/jazan.json","ids":["17"],"region":"Jazan","ar":"جازان","center":[16.8967,42.5536],"bbox":[16.8269,42.54547,16.9484,42.73528],"nd":16,"branch":true,"pop":[{"name":"Jazan","n":173919,"lvl":"city"}],"hs":[{"name":"Jazan","restaurants":364,"brands":310,"asian":16,"jp":2,"cn":7,"ko":0,"th":0,"id":2,"sa":10,"own":4,"pending":false,"est":false}]},"Abha & Khamis Mushait":{"file":"c/abha-khamis-mushait.json","ids":["15","62"],"region":"Asir","ar":"ابها / خميس مشيط","center":[18.2614,42.6149],"bbox":[18.16987,42.43094,18.39459,42.84799],"nd":114,"branch":true,"pop":[{"name":"Abha","n":334290,"lvl":"city"},{"name":"Khamis Mushait","n":535065,"lvl":"city"}],"hs":[{"name":"Khamis Mushait","restaurants":892,"brands":606,"asian":23,"jp":5,"cn":13,"ko":1,"th":0,"id":0,"sa":23,"own":4,"pending":false,"est":false},{"name":"Abha","restaurants":686,"brands":538,"asian":16,"jp":7,"cn":10,"ko":1,"th":0,"id":0,"sa":13,"own":2,"pending":false,"est":false}]},"Buraidah":{"file":"c/buraidah.json","ids":["11"],"region":"Qassim","ar":"بريدة","center":[26.3303,43.9744],"bbox":[26.22885,43.84503,26.4413,44.07395],"nd":69,"branch":true,"pop":[{"name":"Buraidah","n":574169,"lvl":"city"}],"hs":[{"name":"Buraidah","restaurants":1160,"brands":835,"asian":28,"jp":15,"cn":7,"ko":7,"th":0,"id":0,"sa":16,"own":4,"pending":false,"est":false}]},"Al Majma'ah":{"file":"c/al-majma-ah-24.json","ids":["24"],"region":"Riyadh","ar":"المجمعة","center":[25.9074,45.339],"bbox":[25.87609,45.33656,25.91951,45.40451],"nd":13,"branch":false,"pop":[{"name":"Majmaah","n":70243,"lvl":"city"}],"hs":[{"name":"Al Majmaah","restaurants":211,"brands":203,"asian":1,"jp":1,"cn":0,"ko":0,"th":0,"id":0,"sa":13,"own":0,"pending":false,"est":false}]},"Harmah":{"file":"c/harmah-153.json","ids":["153"],"region":"Riyadh","ar":"حرمة","center":[25.9282,45.3397],"bbox":[25.92544,45.32905,25.94857,45.36087],"nd":3,"branch":false,"pop":[]},"Jalajil":{"file":"c/jalajil-162.json","ids":["162"],"region":"Riyadh","ar":"جلاجل","center":[25.6816,45.4557],"bbox":[25.67165,45.4497,25.71631,45.52059],"nd":14,"branch":false,"pop":[]},"Hawtat Sudair":{"file":"c/hawtat-sudair-165.json","ids":["165"],"region":"Riyadh","ar":"حوطة سدير","center":[25.5969,45.6196],"bbox":[25.56415,45.60847,25.61693,45.67048],"nd":17,"branch":false,"pop":[],"hs":[{"name":"Hautat Sudair","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Tumair":{"file":"c/tumair-167.json","ids":["167"],"region":"Riyadh","ar":"تمير","center":[25.7091,45.8693],"bbox":[25.69246,45.69215,25.7444,45.89562],"nd":15,"branch":false,"pop":[]},"Al Artawiyah":{"file":"c/al-artawiyah-168.json","ids":["168"],"region":"Riyadh","ar":"الارطاوية","center":[26.5147,45.3498],"bbox":[26.45623,45.3306,26.57032,45.36263],"nd":12,"branch":false,"pop":[]},"Az Zulfi":{"file":"c/az-zulfi-270.json","ids":["270"],"region":"Riyadh","ar":"الزلفي","center":[26.2971,44.8058],"bbox":[26.24992,44.70626,26.43018,44.91437],"nd":48,"branch":false,"pop":[{"name":"Al-Zulfi","n":68317,"lvl":"city"}],"hs":[{"name":"Zulfi","restaurants":104,"brands":101,"asian":1,"jp":1,"cn":0,"ko":0,"th":0,"id":0,"sa":4,"own":0,"pending":false,"est":false}]},"Al Ghat":{"file":"c/al-ghat-306.json","ids":["306"],"region":"Riyadh","ar":"الغاط","center":[26.0407,44.9504],"bbox":[26.01893,44.93459,26.03942,44.96938],"nd":14,"branch":false,"pop":[{"name":"Al Ghat","n":10799,"lvl":"gov"}]},"Afif":{"file":"c/afif-418.json","ids":["418"],"region":"Riyadh","ar":"عفيف","center":[23.9095,42.9214],"bbox":[23.86595,42.16938,24.47442,42.95379],"nd":18,"branch":false,"pop":[{"name":"Afif","n":71616,"lvl":"gov"}],"hs":[{"name":"Afif","restaurants":27,"brands":27,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Thadiq":{"file":"c/thadiq-443.json","ids":["443"],"region":"Riyadh","ar":"ثادق","center":[25.2971,45.8618],"bbox":[25.26877,45.86065,25.29669,45.8688],"nd":5,"branch":false,"pop":[{"name":"Thadig","n":12510,"lvl":"gov"}]},"Shaqra'":{"file":"c/shaqra-500.json","ids":["500"],"region":"Riyadh","ar":"شقراء","center":[25.2415,45.2551],"bbox":[25.22117,45.22998,25.2576,45.29159],"nd":9,"branch":false,"pop":[{"name":"Shaqra","n":46403,"lvl":"gov"}],"hs":[{"name":"Shaqra","restaurants":67,"brands":67,"asian":1,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":4,"own":0,"pending":false,"est":false}]},"Al Qasab":{"file":"c/al-qasab-574.json","ids":["574"],"region":"Riyadh","ar":"القصب","center":[25.296,45.5099],"bbox":[25.2888,45.48941,25.30121,45.53952],"nd":10,"branch":false,"pop":[]},"Ad Duwadimi":{"file":"c/ad-duwadimi-669.json","ids":["669"],"region":"Riyadh","ar":"الدوادمي","center":[24.5013,44.3811],"bbox":[24.46865,44.27438,24.56972,44.47739],"nd":22,"branch":false,"pop":[{"name":"Dawadmi","n":86861,"lvl":"city"}],"hs":[{"name":"Ad Duwadimi","restaurants":170,"brands":164,"asian":1,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":5,"own":0,"pending":false,"est":false}]},"Nifi":{"file":"c/nifi-684.json","ids":["684"],"region":"Riyadh","ar":"نفي","center":[25.0346,43.8125],"bbox":[25.00579,43.81485,25.02193,43.83277],"nd":8,"branch":false,"pop":[]},"Al Bijadiyah":{"file":"c/al-bijadiyah-701.json","ids":["701"],"region":"Riyadh","ar":"البجادية","center":[24.3009,43.7348],"bbox":[24.25875,43.67134,24.33864,43.79992],"nd":28,"branch":false,"pop":[]},"Huraymila":{"file":"c/huraymila-795.json","ids":["795"],"region":"Riyadh","ar":"حريملاء","center":[25.1323,46.1284],"bbox":[25.11026,46.08896,25.12424,46.13445],"nd":6,"branch":false,"pop":[{"name":"Huraymila","n":21758,"lvl":"gov"}]},"Ad Dir'iyah":{"file":"c/ad-dir-iyah-828.json","ids":["828"],"region":"Riyadh","ar":"الدرعية","center":[24.741,46.5806],"bbox":[24.71686,46.46737,25.01902,46.58941],"nd":17,"branch":false,"pop":[{"name":"Diriyah","n":95834,"lvl":"gov"}]},"Al Uyainah":{"file":"c/al-uyainah-830.json","ids":["830"],"region":"Riyadh","ar":"العيينة","center":[24.9061,46.3766],"bbox":[24.83132,46.28746,24.9334,46.48115],"nd":12,"branch":false,"pop":[]},"Duruma":{"file":"c/duruma-839.json","ids":["839"],"region":"Riyadh","ar":"ضرما","center":[24.6041,46.1318],"bbox":[24.59047,46.10239,24.61475,46.14364],"nd":10,"branch":false,"pop":[{"name":"Dhurma","n":26299,"lvl":"gov"}],"hs":[{"name":"Dhurma","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Al Quway'iyah":{"file":"c/al-quway-iyah-880.json","ids":["880"],"region":"Riyadh","ar":"القويعية","center":[24.0507,45.2657],"bbox":[24.04476,45.24903,24.09312,45.31069],"nd":15,"branch":false,"pop":[{"name":"Al Quwayiyah","n":71410,"lvl":"gov"}],"hs":[{"name":"Al Quwaiiyah","restaurants":13,"brands":13,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Ar Ruwaydah":{"file":"c/ar-ruwaydah-885.json","ids":["885"],"region":"Riyadh","ar":"الرويضة","center":[23.7629,44.7586],"bbox":[23.74238,44.72154,23.78519,44.80867],"nd":27,"branch":false,"pop":[]},"Alhasat":{"file":"c/alhasat-959.json","ids":["959"],"region":"Riyadh","ar":"الحصاة","center":[22.8351,44.9492],"bbox":[22.8337,44.91858,22.8337,44.91858],"nd":1,"branch":false,"pop":[]},"Ar Rayn":{"file":"c/ar-rayn-962.json","ids":["962"],"region":"Riyadh","ar":"الرين","center":[23.5451,45.4997],"bbox":[23.50552,45.40732,23.62465,45.57834],"nd":41,"branch":false,"pop":[{"name":"Al Rayn","n":28243,"lvl":"gov"}],"hs":[{"name":"Ar Rayn","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Al Muzahimiyah":{"file":"c/al-muzahimiyah-990.json","ids":["990"],"region":"Riyadh","ar":"المزاحمية","center":[24.462,46.2766],"bbox":[24.43317,46.23128,24.49805,46.31222],"nd":24,"branch":false,"pop":[{"name":"Al-Muzahmiyya","n":62760,"lvl":"city"}],"hs":[{"name":"Al Muzahimiyah","restaurants":100,"brands":93,"asian":1,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":4,"own":0,"pending":false,"est":false}]},"Al Kharj":{"file":"c/al-kharj-1061.json","ids":["1061"],"region":"Riyadh","ar":"الخرج","center":[24.1587,47.327],"bbox":[23.90612,47.22203,24.24988,47.69402],"nd":43,"branch":false,"pop":[{"name":"Al Kharj","n":373177,"lvl":"gov"}],"hs":[{"name":"Al Kharj","restaurants":585,"brands":464,"asian":8,"jp":2,"cn":2,"ko":1,"th":0,"id":1,"sa":16,"own":0,"pending":false,"est":false}]},"Ad Dilam":{"file":"c/ad-dilam-1073.json","ids":["1073"],"region":"Riyadh","ar":"الدلم","center":[23.9938,47.2194],"bbox":[23.95867,47.11304,24.0169,47.17159],"nd":13,"branch":false,"pop":[{"name":"Ad-Dilam","n":54822,"lvl":"city"}],"hs":[{"name":"Ad Dilam","restaurants":27,"brands":27,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Wadi Ad Dawasir":{"file":"c/wadi-ad-dawasir-1351.json","ids":["1351"],"region":"Riyadh","ar":"وادي الدواسر","center":[20.4697,44.783],"bbox":[20.38742,44.7332,20.50985,44.93094],"nd":35,"branch":false,"pop":[{"name":"Wadi Al-Dawasir","n":91535,"lvl":"city"}],"hs":[{"name":"Wadi Adawasir","restaurants":27,"brands":27,"asian":1,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"As Sulayyil":{"file":"c/as-sulayyil-1361.json","ids":["1361"],"region":"Riyadh","ar":"السليل","center":[20.4735,45.5756],"bbox":[20.45508,45.57363,20.48593,45.58764],"nd":6,"branch":false,"pop":[{"name":"Al Sulayyil","n":35271,"lvl":"gov"}]},"Al Hariq":{"file":"c/al-hariq-3158.json","ids":["3158"],"region":"Riyadh","ar":"الحريق","center":[23.6167,46.5167],"bbox":[23.61409,46.49418,23.63804,46.54247],"nd":6,"branch":false,"pop":[{"name":"Al Hariq","n":10864,"lvl":"gov"}]},"Hawtat Bani Tamim":{"file":"c/hawtat-bani-tamim-3161.json","ids":["3161"],"region":"Riyadh","ar":"حوطة بني تميم","center":[23.4976,46.8643],"bbox":[23.47147,46.7959,23.54186,46.89734],"nd":15,"branch":false,"pop":[{"name":"Hotat Bani Tamim","n":41854,"lvl":"gov"}],"hs":[{"name":"Howtat Bani Tamim","restaurants":22,"brands":22,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Al Hilwah":{"file":"c/al-hilwah-3165.json","ids":["3165"],"region":"Riyadh","ar":"الحلوة","center":[23.4302,46.7969],"bbox":[23.44244,46.79492,23.45276,46.80747],"nd":2,"branch":false,"pop":[]},"Layla":{"file":"c/layla-3174.json","ids":["3174"],"region":"Riyadh","ar":"ليلى","center":[22.2864,46.7317],"bbox":[22.27617,46.70297,22.32244,46.77699],"nd":12,"branch":false,"pop":[]},"Rabigh":{"file":"c/rabigh-377.json","ids":["377"],"region":"Makkah","ar":"رابغ","center":[22.7937,39.0345],"bbox":[22.75407,39.01895,22.83101,39.0729],"nd":11,"branch":false,"pop":[{"name":"Rabigh","n":112383,"lvl":"city"}],"hs":[{"name":"Rabigh","restaurants":27,"brands":27,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Khulays":{"file":"c/khulays-1105.json","ids":["1105"],"region":"Makkah","ar":"خليص","center":[22.155,39.3376],"bbox":[21.97111,39.28615,22.18043,39.41643],"nd":15,"branch":false,"pop":[{"name":"Khulays","n":51338,"lvl":"gov"}],"hs":[{"name":"Khulais","restaurants":13,"brands":13,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Al Khurmah":{"file":"c/al-khurmah-1248.json","ids":["1248"],"region":"Makkah","ar":"الخرمة","center":[21.9137,42.034],"bbox":[21.89721,42.01707,21.96497,42.05408],"nd":12,"branch":false,"pop":[{"name":"Al Khurmah","n":38744,"lvl":"gov"}]},"Al Jumum":{"file":"c/al-jumum-1257.json","ids":["1257"],"region":"Makkah","ar":"الجموم","center":[21.6148,39.6969],"bbox":[21.58097,39.63206,21.65538,39.75945],"nd":14,"branch":false,"pop":[{"name":"Al Jumum","n":89575,"lvl":"gov"}]},"Al Lith":{"file":"c/al-lith-1390.json","ids":["1390"],"region":"Makkah","ar":"الليث","center":[20.1527,40.2722],"bbox":[20.12714,40.24031,20.16315,40.28955],"nd":11,"branch":false,"pop":[{"name":"Al Lith","n":73753,"lvl":"gov"}],"hs":[{"name":"Al Lith","restaurants":12,"brands":12,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Al Qunfidhah":{"file":"c/al-qunfidhah-1625.json","ids":["1625"],"region":"Makkah","ar":"القنفذة","center":[19.1272,41.0906],"bbox":[19.12233,41.0759,19.14182,41.09556],"nd":7,"branch":false,"pop":[{"name":"Al-Qunfudhah","n":42447,"lvl":"city"}],"hs":[{"name":"Al Qunfudhah","restaurants":64,"brands":60,"asian":1,"jp":0,"cn":0,"ko":0,"th":1,"id":0,"sa":4,"own":0,"pending":false,"est":false}]},"Al Qawz":{"file":"c/al-qawz-1628.json","ids":["1628"],"region":"Makkah","ar":"القوز","center":[18.9722,41.3125],"bbox":[18.98258,41.30373,18.98258,41.30373],"nd":1,"branch":false,"pop":[]},"Thuwal":{"file":"c/thuwal-1879.json","ids":["1879"],"region":"Makkah","ar":"ثول","center":[22.2717,39.1092],"bbox":[22.27831,39.10923,22.31142,39.10967],"nd":2,"branch":false,"pop":[]},"Turbah":{"file":"c/turbah-2156.json","ids":["2156"],"region":"Makkah","ar":"تربه","center":[21.2068,41.6352],"bbox":[21.17911,41.62719,21.22836,41.67909],"nd":7,"branch":false,"pop":[{"name":"Turubah","n":41769,"lvl":"gov"}]},"Ranyah":{"file":"c/ranyah-2800.json","ids":["2800"],"region":"Makkah","ar":"رنية","center":[21.2493,42.8422],"bbox":[21.22345,42.78915,21.28244,42.88766],"nd":21,"branch":false,"pop":[{"name":"Ranyah","n":49854,"lvl":"gov"}]},"King Abdullah Economic City":{"file":"c/king-abdullah-economic-city-3666.json","ids":["3666"],"region":"Makkah","ar":"مدينة الملك عبدالله الاقتصادية","center":[22.4608,39.1312],"bbox":[22.33951,39.08501,22.55703,39.17924],"nd":23,"branch":false,"pop":[],"hs":[{"name":"King Abdullah Economic City","restaurants":14,"brands":14,"asian":1,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":1,"own":0,"pending":false,"est":false}]},"Al Ardhiyah Al Shimaliyah":{"file":"c/al-ardhiyah-al-shimaliyah-23642.json","ids":["23642"],"region":"Makkah","ar":"العرضية الشمالية","center":[19.5781,41.6656],"bbox":[19.55369,41.63343,19.61048,41.68538],"nd":11,"branch":false,"pop":[{"name":"Al Ardiyat","n":65078,"lvl":"gov"}]},"Al Ula":{"file":"c/al-ula-199.json","ids":["199"],"region":"Madinah","ar":"العلا","center":[26.6348,37.9099],"bbox":[26.56518,37.90539,26.64436,37.9546],"nd":8,"branch":false,"pop":[{"name":"Al Ula","n":60103,"lvl":"city"}],"hs":[{"name":"Al Ula","restaurants":27,"brands":27,"asian":1,"jp":1,"cn":0,"ko":0,"th":0,"id":0,"sa":1,"own":0,"pending":false,"est":false}]},"Khaybar":{"file":"c/khaybar-288.json","ids":["288"],"region":"Madinah","ar":"خيبر","center":[25.7184,39.2788],"bbox":[25.66771,39.27461,25.70993,39.29995],"nd":6,"branch":false,"pop":[{"name":"Khaybar","n":45532,"lvl":"gov"}],"hs":[{"name":"Khaybar","restaurants":1,"brands":1,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Mahd Adh Dhahab":{"file":"c/mahd-adh-dhahab-360.json","ids":["360"],"region":"Madinah","ar":"مهد الذهب","center":[23.5062,40.8921],"bbox":[23.4462,40.81519,23.53152,40.91219],"nd":21,"branch":false,"pop":[{"name":"Mahd","n":48590,"lvl":"gov"}]},"Yanbu":{"file":"c/yanbu-483.json","ids":["483"],"region":"Madinah","ar":"ينبع","center":[24.0939,38.0634],"bbox":[24.04898,37.94735,24.26998,38.20074],"nd":71,"branch":false,"pop":[{"name":"Yanbu","n":331916,"lvl":"city"}],"hs":[{"name":"Yanbu","restaurants":556,"brands":411,"asian":22,"jp":6,"cn":10,"ko":0,"th":0,"id":2,"sa":17,"own":4,"pending":false,"est":false}]},"Al Hinakiyah":{"file":"c/al-hinakiyah-777.json","ids":["777"],"region":"Madinah","ar":"الحناكية","center":[24.8684,40.4927],"bbox":[24.89544,40.56023,24.89544,40.56023],"nd":1,"branch":false,"pop":[{"name":"Al-Hunakiyah","n":43256,"lvl":"gov"}],"hs":[{"name":"Hanukkah","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Badr":{"file":"c/badr-1053.json","ids":["1053"],"region":"Madinah","ar":"بدر","center":[23.783,38.795],"bbox":[23.75681,38.74159,23.81099,38.83901],"nd":7,"branch":false,"pop":[{"name":"Badr","n":58259,"lvl":"gov"}],"hs":[{"name":"Badr","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Yanbu Al Sinaiyah":{"file":"c/yanbu-al-sinaiyah-9605.json","ids":["9605"],"region":"Madinah","ar":"ينبع الصناعية","center":[24.0106,38.2663],"bbox":[23.95192,38.15798,24.06676,38.27528],"nd":29,"branch":false,"pop":[]},"Unayzah":{"file":"c/unayzah-80.json","ids":["80"],"region":"Qassim","ar":"عنيزة","center":[26.0916,43.9877],"bbox":[26.0074,43.85774,26.19677,44.1118],"nd":90,"branch":false,"pop":[{"name":"Unayzah","n":184600,"lvl":"city"}],"hs":[{"name":"Unayzah","restaurants":413,"brands":339,"asian":10,"jp":3,"cn":5,"ko":0,"th":0,"id":0,"sa":1,"own":0,"pending":false,"est":false}]},"Qibah":{"file":"c/qibah-955.json","ids":["955"],"region":"Qassim","ar":"قبة","center":[27.4065,44.3312],"bbox":[27.36052,44.30949,27.41431,44.34202],"nd":12,"branch":false,"pop":[]},"Al Asyah":{"file":"c/al-asyah-1986.json","ids":["1986"],"region":"Qassim","ar":"الاسياح","center":[26.7778,44.2184],"bbox":[26.76769,44.14746,26.9033,44.20054],"nd":4,"branch":false,"pop":[{"name":"Asyah","n":35533,"lvl":"gov"}]},"Uyun Al Jawa'":{"file":"c/uyun-al-jawa-1999.json","ids":["1999"],"region":"Qassim","ar":"عيون الجواء","center":[26.4997,43.6293],"bbox":[26.48015,43.61641,26.50578,43.64492],"nd":7,"branch":false,"pop":[{"name":"Uyun Al Jiwa","n":29178,"lvl":"gov"}]},"Ar Rass":{"file":"c/ar-rass-2421.json","ids":["2421"],"region":"Qassim","ar":"الرس","center":[25.8703,43.5075],"bbox":[25.80664,43.36752,25.90253,43.61761],"nd":42,"branch":false,"pop":[{"name":"Ar Rass","n":121359,"lvl":"city"}],"hs":[{"name":"Ar Rass","restaurants":197,"brands":181,"asian":2,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":4,"own":0,"pending":false,"est":false}]},"Al Midhnab":{"file":"c/al-midhnab-2448.json","ids":["2448"],"region":"Qassim","ar":"المذنب","center":[25.8607,44.2222],"bbox":[25.82743,44.18351,25.88768,44.24505],"nd":17,"branch":false,"pop":[{"name":"Al Mithnab","n":43278,"lvl":"gov"}],"hs":[{"name":"Al Mithnab","restaurants":26,"brands":26,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Riyad Al Khabra":{"file":"c/riyad-al-khabra-2467.json","ids":["2467"],"region":"Qassim","ar":"رياض الخبراء","center":[26.0388,43.539],"bbox":[26.03764,43.5347,26.07263,43.57096],"nd":10,"branch":false,"pop":[{"name":"Riyadh Al Khabra","n":31203,"lvl":"gov"}],"hs":[{"name":"Riyadh Al Khabra","restaurants":27,"brands":27,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Al Badai'":{"file":"c/al-badai-2481.json","ids":["2481"],"region":"Qassim","ar":"البدائع","center":[25.9984,43.7257],"bbox":[25.91525,43.67112,26.02301,43.75857],"nd":18,"branch":false,"pop":[{"name":"Al Badai","n":53779,"lvl":"gov"}],"hs":[{"name":"Al Badayea","restaurants":74,"brands":74,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Al Khabra'":{"file":"c/al-khabra-2486.json","ids":["2486"],"region":"Qassim","ar":"الخبراء","center":[26.06,43.6316],"bbox":[26.05303,43.59848,26.09038,43.65225],"nd":15,"branch":false,"pop":[]},"Al Hilaliyah":{"file":"c/al-hilaliyah-2629.json","ids":["2629"],"region":"Qassim","ar":"الهلالية","center":[26.119,43.6903],"bbox":[26.1008,43.65076,26.11426,43.66719],"nd":2,"branch":false,"pop":[]},"Al Bukayriyah":{"file":"c/al-bukayriyah-2630.json","ids":["2630"],"region":"Qassim","ar":"البكيرية","center":[26.1489,43.6573],"bbox":[26.12411,43.59537,26.18367,43.70225],"nd":22,"branch":false,"pop":[{"name":"Al Bukayriyah","n":63551,"lvl":"gov"}],"hs":[{"name":"Al Bukayriyah","restaurants":94,"brands":92,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":1,"own":0,"pending":false,"est":false}]},"Ash Shimasiyah":{"file":"c/ash-shimasiyah-2777.json","ids":["2777"],"region":"Qassim","ar":"الشماسية","center":[26.3259,44.2551],"bbox":[26.29932,44.23355,26.3397,44.26933],"nd":18,"branch":false,"pop":[{"name":"Al Shimasiyah","n":7818,"lvl":"gov"}]},"Uqlat As Suqur":{"file":"c/uqlat-as-suqur-2988.json","ids":["2988"],"region":"Qassim","ar":"عقلة الصقور","center":[25.8335,42.208],"bbox":[25.81908,42.17421,25.84133,42.24275],"nd":22,"branch":false,"pop":[{"name":"Uqlat Al Suqur","n":20805,"lvl":"gov"}]},"An Nabhaniyah":{"file":"c/an-nabhaniyah-3030.json","ids":["3030"],"region":"Qassim","ar":"النبهانية","center":[25.8721,43.0584],"bbox":[25.4063,42.85558,25.44514,42.91912],"nd":4,"branch":false,"pop":[{"name":"Al Nabhaniyah","n":46558,"lvl":"gov"}]},"Dariyah":{"file":"c/dariyah-3151.json","ids":["3151"],"region":"Qassim","ar":"ضرية","center":[24.7129,42.9342],"bbox":[24.7018,42.90764,24.74205,42.95819],"nd":18,"branch":false,"pop":[{"name":"Dhariyah","n":20826,"lvl":"gov"}]},"Al Marmuthah":{"file":"c/al-marmuthah-10872.json","ids":["10872"],"region":"Qassim","ar":"المرموثة","center":[25.55,42.8341],"bbox":[25.5686,42.82092,25.59039,42.83609],"nd":4,"branch":false,"pop":[]},"Hafar Al Batin":{"file":"c/hafar-al-batin-47.json","ids":["47"],"region":"Eastern Province","ar":"حفر الباطن","center":[28.4375,45.9805],"bbox":[28.2389,45.91899,28.45503,46.07342],"nd":36,"branch":false,"pop":[{"name":"Hafar Al Batin","n":467007,"lvl":"gov"}],"hs":[{"name":"Hafar Al Batin","restaurants":539,"brands":435,"asian":4,"jp":4,"cn":0,"ko":0,"th":0,"id":0,"sa":14,"own":0,"pending":false,"est":false}]},"Al Qaysumah":{"file":"c/al-qaysumah-55.json","ids":["55"],"region":"Eastern Province","ar":"القيصومة","center":[28.322,46.1294],"bbox":[28.28247,46.10262,28.31387,46.14693],"nd":10,"branch":false,"pop":[],"hs":[{"name":"Al qaisumah","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Al Qatif":{"file":"c/al-qatif-67.json","ids":["67"],"region":"Eastern Province","ar":"القطيف","center":[26.5639,50.0012],"bbox":[26.53516,49.95717,26.60315,50.04788],"nd":57,"branch":false,"pop":[{"name":"Qatif","n":87332,"lvl":"city"}],"hs":[{"name":"Al Qatif","restaurants":434,"brands":370,"asian":10,"jp":2,"cn":2,"ko":0,"th":0,"id":0,"sa":6,"own":0,"pending":false,"est":false}]},"Qaryat Al 'Ulya":{"file":"c/qaryat-al-ulya-89.json","ids":["89"],"region":"Eastern Province","ar":"قرية العليا","center":[27.563,47.7004],"bbox":[27.54712,47.68359,27.57995,47.7135],"nd":15,"branch":false,"pop":[{"name":"Qaryat al-Ulya","n":21788,"lvl":"gov"}],"hs":[{"name":"Qaryat al ulya","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Al Jubail":{"file":"c/al-jubail-113.json","ids":["113"],"region":"Eastern Province","ar":"الجبيل","center":[26.9992,49.6705],"bbox":[26.84479,49.50883,27.16978,49.8041],"nd":45,"branch":false,"pop":[{"name":"Jubail","n":474679,"lvl":"city"}],"hs":[{"name":"Al Jubail","restaurants":778,"brands":623,"asian":26,"jp":9,"cn":7,"ko":0,"th":0,"id":0,"sa":32,"own":1,"pending":false,"est":false}]},"An Nu'ayriyah":{"file":"c/an-nu-ayriyah-115.json","ids":["115"],"region":"Eastern Province","ar":"النعيرية","center":[27.4757,48.4774],"bbox":[27.45965,48.47283,27.47916,48.52169],"nd":8,"branch":false,"pop":[{"name":"Nariyah","n":63815,"lvl":"gov"}],"hs":[{"name":"Nariyah","restaurants":85,"brands":85,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Dhahran":{"file":"c/dhahran-227.json","ids":["227"],"region":"Eastern Province","ar":"الظهران","center":[26.3036,50.1226],"bbox":[26.24907,50.06331,26.36611,50.17571],"nd":13,"branch":false,"pop":[{"name":"Dhahran","n":143936,"lvl":"city"}],"hs":[{"name":"Dhahran","restaurants":316,"brands":275,"asian":19,"jp":6,"cn":8,"ko":1,"th":0,"id":1,"sa":7,"own":0,"pending":false,"est":false}]},"Buqayq":{"file":"c/buqayq-243.json","ids":["243"],"region":"Eastern Province","ar":"بقيق","center":[25.9447,49.6841],"bbox":[25.91201,49.59509,25.9411,49.66237],"nd":13,"branch":false,"pop":[{"name":"Abqaiq","n":64632,"lvl":"gov"}],"hs":[{"name":"Buqayq","restaurants":95,"brands":92,"asian":1,"jp":1,"cn":0,"ko":0,"th":0,"id":0,"sa":1,"own":0,"pending":false,"est":false}]},"Sayhat":{"file":"c/sayhat-454.json","ids":["454"],"region":"Eastern Province","ar":"سيهات","center":[26.4834,50.0468],"bbox":[26.46603,49.99623,26.50277,50.0596],"nd":18,"branch":false,"pop":[{"name":"Saihat","n":84818,"lvl":"city"}],"hs":[{"name":"Sayhat","restaurants":148,"brands":146,"asian":4,"jp":1,"cn":0,"ko":0,"th":0,"id":0,"sa":1,"own":0,"pending":false,"est":false}]},"Tarut":{"file":"c/tarut-456.json","ids":["456"],"region":"Eastern Province","ar":"تاروت","center":[26.5711,50.0727],"bbox":[26.56399,50.05424,26.59493,50.08631],"nd":15,"branch":false,"pop":[],"hs":[{"name":"Tarout","restaurants":31,"brands":31,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Al Uyun":{"file":"c/al-uyun-2038.json","ids":["2038"],"region":"Eastern Province","ar":"العيون","center":[25.6173,49.5562],"bbox":[25.47817,49.54845,25.63133,49.63557],"nd":31,"branch":false,"pop":[],"hs":[{"name":"Al Oyun","restaurants":11,"brands":11,"asian":1,"jp":1,"cn":0,"ko":0,"th":0,"id":0,"sa":1,"own":0,"pending":false,"est":false}]},"Safwa":{"file":"c/safwa-2167.json","ids":["2167"],"region":"Eastern Province","ar":"صفوى","center":[26.6634,49.9616],"bbox":[26.50844,49.80766,26.66544,49.99494],"nd":23,"branch":false,"pop":[],"hs":[{"name":"Safwa","restaurants":76,"brands":73,"asian":2,"jp":1,"cn":1,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Al Jish":{"file":"c/al-jish-2170.json","ids":["2170"],"region":"Eastern Province","ar":"الجش","center":[26.5138,49.9905],"bbox":[26.49953,49.97537,26.51998,49.98773],"nd":3,"branch":false,"pop":[]},"'Inak":{"file":"c/inak-2171.json","ids":["2171"],"region":"Eastern Province","ar":"عنك","center":[26.5281,50.0268],"bbox":[26.51162,50.02001,26.53055,50.03229],"nd":5,"branch":false,"pop":[],"hs":[{"name":"Anak","restaurants":64,"brands":61,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Darin":{"file":"c/darin-2176.json","ids":["2176"],"region":"Eastern Province","ar":"دارين","center":[26.5539,50.0828],"bbox":[26.54538,50.04613,26.55496,50.07704],"nd":4,"branch":false,"pop":[]},"Al Khafji":{"file":"c/al-khafji-2464.json","ids":["2464"],"region":"Eastern Province","ar":"الخفجي","center":[28.4398,48.4903],"bbox":[28.3895,48.45409,28.48596,48.50983],"nd":28,"branch":false,"pop":[{"name":"Khafji","n":84316,"lvl":"city"}],"hs":[{"name":"Al Khafji","restaurants":193,"brands":190,"asian":1,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":5,"own":0,"pending":false,"est":false}]},"Ras Tannurah":{"file":"c/ras-tannurah-2590.json","ids":["2590"],"region":"Eastern Province","ar":"راس تنورة","center":[26.7067,50.0725],"bbox":[26.69846,50.04063,26.72312,50.07113],"nd":10,"branch":false,"pop":[{"name":"Ras Tanura","n":62314,"lvl":"gov"}],"hs":[{"name":"Ras Tannurah","restaurants":111,"brands":108,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":6,"own":0,"pending":false,"est":false}]},"Yabrin / Jabrin":{"file":"c/yabrin-jabrin-2643.json","ids":["2643"],"region":"Eastern Province","ar":"يبرين","center":[23.2709,48.9964],"bbox":[23.29598,48.96399,23.31086,48.9832],"nd":7,"branch":false,"pop":[]},"Al Umran":{"file":"c/al-umran-2653.json","ids":["2653"],"region":"Eastern Province","ar":"العمران","center":[25.4222,49.7275],"bbox":[25.38772,49.6264,25.43771,49.73413],"nd":32,"branch":false,"pop":[]},"Al Jafr":{"file":"c/al-jafr-2764.json","ids":["2764"],"region":"Eastern Province","ar":"الجفر","center":[25.3768,49.7238],"bbox":[25.28482,49.65669,25.39771,49.80076],"nd":61,"branch":false,"pop":[]},"Jawatha":{"file":"c/jawatha-3700.json","ids":["3700"],"region":"Eastern Province","ar":"جواثا","center":[25.4444,49.6573],"bbox":[25.42128,49.64019,25.46365,49.67369],"nd":12,"branch":false,"pop":[]},"Umm Al Hamam":{"file":"c/umm-al-hamam-11075.json","ids":["11075"],"region":"Eastern Province","ar":"ام الحمام","center":[26.5236,49.9982],"bbox":[26.52161,49.99744,26.52482,50.00856],"nd":2,"branch":false,"pop":[]},"Ahad Rifaydah":{"file":"c/ahad-rifaydah-65.json","ids":["65"],"region":"Asir","ar":"احد رفيده","center":[18.1736,42.8366],"bbox":[18.15031,42.80124,18.22477,42.86875],"nd":15,"branch":false,"pop":[{"name":"Ahad Rafidah","n":107894,"lvl":"gov"}],"hs":[{"name":"Ahad Rafidah","restaurants":140,"brands":134,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":1,"own":0,"pending":false,"est":false}]},"Tarib":{"file":"c/tarib-256.json","ids":["256"],"region":"Asir","ar":"طريب","center":[18.5668,43.2069],"bbox":[18.52075,43.17846,18.63385,43.23798],"nd":14,"branch":false,"pop":[{"name":"Tarib","n":22298,"lvl":"gov"}]},"Al Majardah":{"file":"c/al-majardah-1294.json","ids":["1294"],"region":"Asir","ar":"المجاردة","center":[19.1244,41.9363],"bbox":[19.08802,41.90574,19.13944,41.94585],"nd":12,"branch":false,"pop":[{"name":"Al Majaridah","n":48302,"lvl":"gov"}],"hs":[{"name":"Almajaridah","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Tathlith":{"file":"c/tathlith-1443.json","ids":["1443"],"region":"Asir","ar":"تثليث","center":[19.5308,43.5036],"bbox":[19.51176,43.49026,19.66073,43.56526],"nd":15,"branch":false,"pop":[{"name":"Tathlith","n":36451,"lvl":"gov"}]},"Bishah":{"file":"c/bishah-1514.json","ids":["1514"],"region":"Asir","ar":"بيشة","center":[20.0074,42.6065],"bbox":[19.87695,42.54369,20.11015,42.69471],"nd":28,"branch":false,"pop":[{"name":"Bisha","n":202096,"lvl":"gov"}],"hs":[{"name":"Bishah","restaurants":171,"brands":155,"asian":2,"jp":0,"cn":1,"ko":0,"th":0,"id":1,"sa":6,"own":0,"pending":false,"est":false}]},"Sabt Al 'Alayah":{"file":"c/sabt-al-alayah-1627.json","ids":["1627"],"region":"Asir","ar":"سبت العلاية","center":[19.5623,41.9628],"bbox":[19.52483,41.93889,19.63926,42.00531],"nd":17,"branch":false,"pop":[],"hs":[{"name":"Sabt Al Alayah","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Muhayil":{"file":"c/muhayil-1801.json","ids":["1801"],"region":"Asir","ar":"محايل","center":[18.5443,42.0432],"bbox":[18.49593,42.02082,18.57845,42.10746],"nd":19,"branch":false,"pop":[{"name":"Muhayil","n":230537,"lvl":"gov"}],"hs":[{"name":"Muhayil Aseer","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"As Sudah":{"file":"c/as-sudah-1847.json","ids":["1847"],"region":"Asir","ar":"السودة","center":[18.2675,42.3789],"bbox":[18.18263,42.37068,18.31632,42.42744],"nd":5,"branch":false,"pop":[]},"An Namas":{"file":"c/an-namas-2519.json","ids":["2519"],"region":"Asir","ar":"النماص","center":[19.1217,42.1368],"bbox":[19.07015,42.11942,19.15629,42.16431],"nd":16,"branch":false,"pop":[{"name":"Al Namas","n":38409,"lvl":"gov"}],"hs":[{"name":"Al Namas","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Tabab":{"file":"c/tabab-2968.json","ids":["2968"],"region":"Asir","ar":"طبب","center":[18.3703,42.3798],"bbox":[18.3466,42.35822,18.3466,42.35822],"nd":1,"branch":false,"pop":[]},"Tanumah":{"file":"c/tanumah-3273.json","ids":["3273"],"region":"Asir","ar":"تنومة","center":[18.9636,42.1661],"bbox":[18.89089,42.15722,18.97362,42.24182],"nd":12,"branch":false,"pop":[{"name":"Tanomah","n":17756,"lvl":"gov"}],"hs":[{"name":"Tanomah","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Billasmar":{"file":"c/billasmar-3275.json","ids":["3275"],"region":"Asir","ar":"بللسمر","center":[18.7734,42.2724],"bbox":[18.74762,42.23922,18.82146,42.28504],"nd":16,"branch":false,"pop":[]},"Sarat Abidah":{"file":"c/sarat-abidah-3328.json","ids":["3328"],"region":"Asir","ar":"سراة عبيدة","center":[18.0842,43.1446],"bbox":[18.07926,43.1027,18.09058,43.14185],"nd":7,"branch":false,"pop":[{"name":"Sarat Ubaida","n":57123,"lvl":"gov"}],"hs":[{"name":"Sarat Abidah","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Dhahran Al Janub":{"file":"c/dhahran-al-janub-3381.json","ids":["3381"],"region":"Asir","ar":"ظهران الجنوب","center":[17.6698,43.5099],"bbox":[17.65877,43.50705,17.67061,43.52726],"nd":3,"branch":false,"pop":[{"name":"Dhahran Al Janub","n":32099,"lvl":"gov"}]},"Al Harajah":{"file":"c/al-harajah-3383.json","ids":["3383"],"region":"Asir","ar":"الحرجة","center":[17.9283,43.3706],"bbox":[17.94715,43.34747,17.94715,43.34747],"nd":1,"branch":false,"pop":[{"name":"Al Harjah","n":18503,"lvl":"gov"}]},"Tendaha":{"file":"c/tendaha-3678.json","ids":["3678"],"region":"Asir","ar":"تندحة","center":[18.3572,42.8346],"bbox":[18.30804,42.80653,18.38945,42.85958],"nd":3,"branch":false,"pop":[]},"Billahmar":{"file":"c/billahmar-3689.json","ids":["3689"],"region":"Asir","ar":"بللحمر","center":[18.6346,42.324],"bbox":[18.636,42.31502,18.636,42.31502],"nd":1,"branch":false,"pop":[]},"Tabuk":{"file":"c/tabuk-1.json","ids":["1"],"region":"Tabuk","ar":"تبوك","center":[28.4146,36.5339],"bbox":[28.33914,36.44803,28.50976,36.98763],"nd":64,"branch":false,"pop":[{"name":"Tabuk","n":594350,"lvl":"city"}],"hs":[{"name":"Tabuk","restaurants":1011,"brands":703,"asian":16,"jp":3,"cn":7,"ko":0,"th":0,"id":1,"sa":23,"own":0,"pending":false,"est":false}]},"Haql":{"file":"c/haql-36.json","ids":["36"],"region":"Tabuk","ar":"حقل","center":[29.301,34.9486],"bbox":[29.19567,34.918,29.3004,34.97558],"nd":20,"branch":false,"pop":[{"name":"Haql","n":27712,"lvl":"gov"}],"hs":[{"name":"Haql","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Tayma'":{"file":"c/tayma-74.json","ids":["74"],"region":"Tabuk","ar":"تيماء","center":[27.635,38.5506],"bbox":[27.60929,38.47553,27.63955,38.5735],"nd":20,"branch":false,"pop":[{"name":"Tayma","n":42165,"lvl":"gov"}],"hs":[{"name":"Tayma","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Al Wajh":{"file":"c/al-wajh-233.json","ids":["233"],"region":"Tabuk","ar":"الوجه","center":[26.2402,36.473],"bbox":[26.23182,36.43851,26.26481,36.46714],"nd":7,"branch":false,"pop":[{"name":"Al Wajh","n":49948,"lvl":"gov"}],"hs":[{"name":"Al Wajh","restaurants":1,"brands":1,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Umluj":{"file":"c/umluj-323.json","ids":["323"],"region":"Tabuk","ar":"املج","center":[25.0387,37.2594],"bbox":[24.97502,37.25693,25.04937,37.30403],"nd":12,"branch":false,"pop":[{"name":"Umluj","n":69656,"lvl":"city"}],"hs":[{"name":"Umluj","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Duba":{"file":"c/duba-1947.json","ids":["1947"],"region":"Tabuk","ar":"ضبا","center":[27.3621,35.682],"bbox":[27.3431,35.68026,27.35604,35.70878],"nd":5,"branch":false,"pop":[{"name":"Duba","n":54917,"lvl":"city"}],"hs":[{"name":"Dba","restaurants":18,"brands":18,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Hail":{"file":"c/hail-10.json","ids":["10"],"region":"Hail","ar":"حائل","center":[27.5305,41.6973],"bbox":[27.3962,41.59103,27.64602,41.77531],"nd":42,"branch":false,"pop":[{"name":"Hail","n":448623,"lvl":"city"}],"hs":[{"name":"Hail","restaurants":836,"brands":662,"asian":30,"jp":14,"cn":14,"ko":6,"th":0,"id":0,"sa":13,"own":0,"pending":false,"est":false}]},"Ash Shinan":{"file":"c/ash-shinan-1228.json","ids":["1228"],"region":"Hail","ar":"الشنان","center":[27.1807,42.4416],"bbox":[27.14603,42.41963,27.20028,42.47929],"nd":11,"branch":false,"pop":[{"name":"Shanan","n":29419,"lvl":"gov"}]},"Ash Shamli":{"file":"c/ash-shamli-2332.json","ids":["2332"],"region":"Hail","ar":"الشملي","center":[26.8433,40.3188],"bbox":[26.82583,40.27595,26.90769,40.38282],"nd":25,"branch":false,"pop":[{"name":"Shamli","n":20946,"lvl":"gov"}]},"Baq'a":{"file":"c/baq-a-2370.json","ids":["2370"],"region":"Hail","ar":"بقعاء","center":[27.9102,42.4092],"bbox":[27.85498,42.3509,27.94941,42.45734],"nd":21,"branch":false,"pop":[{"name":"Baqaa","n":56362,"lvl":"gov"}]},"Turaif":{"file":"c/turaif-2208.json","ids":["2208"],"region":"Northern Borders","ar":"طريف","center":[31.6819,38.6575],"bbox":[31.62704,38.61091,31.68402,38.80323],"nd":21,"branch":false,"pop":[{"name":"Turaif","n":66004,"lvl":"city"}],"hs":[{"name":"Taurif","restaurants":74,"brands":71,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":1,"own":0,"pending":false,"est":false}]},"Arar":{"file":"c/arar-2213.json","ids":["2213"],"region":"Northern Borders","ar":"عرعر","center":[30.9721,41.0133],"bbox":[30.79375,40.78452,31.06781,41.28347],"nd":66,"branch":false,"pop":[{"name":"Arar","n":202719,"lvl":"city"}],"hs":[{"name":"Arar","restaurants":299,"brands":250,"asian":5,"jp":4,"cn":0,"ko":0,"th":1,"id":0,"sa":2,"own":0,"pending":false,"est":false}]},"Al 'Uwayqiliyah":{"file":"c/al-uwayqiliyah-2215.json","ids":["2215"],"region":"Northern Borders","ar":"العويقلية","center":[30.3878,42.2398],"bbox":[30.34466,42.22111,30.38247,42.27293],"nd":15,"branch":false,"pop":[{"name":"Al-Uwayqilah","n":20318,"lvl":"gov"}],"hs":[{"name":"Al Uwayqilah","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Rafha'":{"file":"c/rafha-2256.json","ids":["2256"],"region":"Northern Borders","ar":"رفحاء","center":[29.6372,43.499],"bbox":[29.55661,43.49755,29.64626,43.62836],"nd":25,"branch":false,"pop":[{"name":"Rafha","n":84536,"lvl":"city"}],"hs":[{"name":"Rafha","restaurants":113,"brands":109,"asian":3,"jp":3,"cn":0,"ko":0,"th":0,"id":0,"sa":4,"own":0,"pending":false,"est":false}]},"Sabya":{"file":"c/sabya-3479.json","ids":["3479"],"region":"Jazan","ar":"صبيا","center":[17.1478,42.6325],"bbox":[17.03354,42.43201,17.26582,42.72232],"nd":134,"branch":false,"pop":[{"name":"Sabya","n":223083,"lvl":"city"}],"hs":[{"name":"Sabya","restaurants":139,"brands":129,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":4,"own":0,"pending":false,"est":false}]},"Abu Arish":{"file":"c/abu-arish-3525.json","ids":["3525"],"region":"Jazan","ar":"ابو عريش","center":[16.9651,42.8311],"bbox":[16.92488,42.79376,17.00825,42.85524],"nd":22,"branch":false,"pop":[{"name":"Abu Arish","n":187060,"lvl":"gov"}],"hs":[{"name":"Abu Arish","restaurants":145,"brands":137,"asian":3,"jp":2,"cn":0,"ko":0,"th":0,"id":0,"sa":2,"own":0,"pending":false,"est":false}]},"Samtah":{"file":"c/samtah-3542.json","ids":["3542"],"region":"Jazan","ar":"صامطة","center":[16.6052,42.9408],"bbox":[16.54249,42.85741,16.63721,42.98968],"nd":9,"branch":false,"pop":[{"name":"Samtah","n":154926,"lvl":"gov"}],"hs":[{"name":"Samta","restaurants":70,"brands":66,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":1,"own":0,"pending":false,"est":false}]},"Al 'Aridah":{"file":"c/al-aridah-3597.json","ids":["3597"],"region":"Jazan","ar":"العارضة","center":[17.039,43.088],"bbox":[17.0316,43.07815,17.04326,43.08383],"nd":3,"branch":false,"pop":[]},"Ahad Al Musarihah":{"file":"c/ahad-al-musarihah-3652.json","ids":["3652"],"region":"Jazan","ar":"احد المسارحة","center":[16.7081,42.9515],"bbox":[16.67758,42.92748,16.72785,42.97692],"nd":18,"branch":false,"pop":[{"name":"Ahad Al Masarihah","n":130545,"lvl":"gov"}],"hs":[{"name":"Uhed Masarha","restaurants":19,"brands":19,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Yadamah":{"file":"c/yadamah-2522.json","ids":["2522"],"region":"Najran","ar":"يدمة","center":[18.5282,44.2733],"bbox":[18.509,44.20776,18.53822,44.2239],"nd":5,"branch":false,"pop":[{"name":"Yadamah","n":16160,"lvl":"gov"}]},"Sharurah":{"file":"c/sharurah-3347.json","ids":["3347"],"region":"Najran","ar":"شرورة","center":[17.4998,47.1886],"bbox":[17.47599,47.06365,17.5081,47.11692],"nd":12,"branch":false,"pop":[{"name":"Sharurah","n":100199,"lvl":"gov"}],"hs":[{"name":"Sharorah","restaurants":59,"brands":56,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":5,"own":0,"pending":false,"est":false}]},"Hubuna":{"file":"c/hubuna-3396.json","ids":["3396"],"region":"Najran","ar":"حبونا","center":[17.8407,44.0128],"bbox":[17.84743,44.01894,17.84743,44.01894],"nd":1,"branch":false,"pop":[{"name":"Habona","n":24823,"lvl":"gov"}],"hs":[{"name":"Hubuna","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Najran":{"file":"c/najran-3417.json","ids":["3417"],"region":"Najran","ar":"نجران","center":[17.5409,44.2664],"bbox":[17.43295,44.04735,17.76336,44.6596],"nd":73,"branch":false,"pop":[{"name":"Najran","n":381431,"lvl":"city"}],"hs":[{"name":"Najran","restaurants":278,"brands":222,"asian":1,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":6,"own":0,"pending":false,"est":false}]},"Biljurashi":{"file":"c/biljurashi-1531.json","ids":["1531"],"region":"Bahah","ar":"بلجرشي","center":[19.8411,41.5625],"bbox":[19.85157,41.59371,19.85157,41.59371],"nd":1,"branch":false,"pop":[{"name":"Baljurashi","n":51787,"lvl":"gov"}],"hs":[{"name":"Baljurashi","restaurants":60,"brands":60,"asian":1,"jp":0,"cn":1,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Bahah":{"file":"c/bahah-1542.json","ids":["1542"],"region":"Bahah","ar":"الباحة","center":[20.007,41.4631],"bbox":[19.97008,41.38651,20.13077,41.58322],"nd":20,"branch":false,"pop":[{"name":"Al Baha","n":90515,"lvl":"city"}],"hs":[{"name":"Al Baha","restaurants":164,"brands":159,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":2,"own":0,"pending":false,"est":false}]},"Al Aqiq":{"file":"c/al-aqiq-2819.json","ids":["2819"],"region":"Bahah","ar":"العقيق","center":[20.2744,41.6631],"bbox":[20.24304,41.65434,20.28556,41.6551],"nd":2,"branch":false,"pop":[{"name":"Al Aqiq","n":37608,"lvl":"gov"}],"hs":[{"name":"Al Aqiq","restaurants":0,"brands":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Al Qurayyat":{"file":"c/al-qurayyat-2226.json","ids":["2226"],"region":"Jawf","ar":"القريات","center":[31.3513,37.3397],"bbox":[31.20214,37.27419,31.41661,37.53075],"nd":43,"branch":false,"pop":[{"name":"Qurayyat","n":167104,"lvl":"city"}],"hs":[{"name":"Qurayat","restaurants":194,"brands":173,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":2,"own":0,"pending":false,"est":false}]},"Al Isawiyah":{"file":"c/al-isawiyah-2229.json","ids":["2229"],"region":"Jawf","ar":"العيساوية","center":[30.7312,37.9712],"bbox":[30.71035,37.92883,30.73875,38.01167],"nd":9,"branch":false,"pop":[]},"Suwayr":{"file":"c/suwayr-2234.json","ids":["2234"],"region":"Jawf","ar":"صوير","center":[30.1415,40.3698],"bbox":[30.08972,40.37524,30.15471,40.43239],"nd":11,"branch":false,"pop":[]},"Sakaka":{"file":"c/sakaka-2237.json","ids":["2237"],"region":"Jawf","ar":"سكاكا","center":[29.9728,40.2142],"bbox":[29.75379,40.00495,30.07144,40.29255],"nd":72,"branch":false,"pop":[{"name":"Sakaka","n":236669,"lvl":"city"}],"hs":[{"name":"Sakaka","restaurants":344,"brands":299,"asian":5,"jp":4,"cn":1,"ko":0,"th":0,"id":1,"sa":7,"own":0,"pending":false,"est":false}]},"Tubarjal":{"file":"c/tubarjal-2240.json","ids":["2240"],"region":"Jawf","ar":"طبرجل","center":[30.501,38.2218],"bbox":[30.43984,38.1563,30.53504,38.26496],"nd":28,"branch":false,"pop":[{"name":"Tabarjal","n":109796,"lvl":"city"}],"hs":[{"name":"Tubarjal","restaurants":22,"brands":22,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"own":0,"pending":false,"est":false}]},"Dawmat Al Jandal":{"file":"c/dawmat-al-jandal-2268.json","ids":["2268"],"region":"Jawf","ar":"دومة الجندل","center":[29.8179,39.8657],"bbox":[29.66662,39.66877,29.85697,39.96316],"nd":29,"branch":false,"pop":[{"name":"Dumat al-Jandal","n":54341,"lvl":"city"}],"hs":[{"name":"Dumah Al Jandal","restaurants":79,"brands":79,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":1,"own":0,"pending":false,"est":false}]},"Al Adari'":{"file":"c/al-adari-2270.json","ids":["2270"],"region":"Jawf","ar":"الأضارع","center":[29.8267,39.5571],"bbox":[29.80566,39.57323,29.83112,39.60445],"nd":2,"branch":false,"pop":[]},"Al Wadeen":{"file":null,"ids":[],"region":"","ar":"","center":[18.0874,42.8092],"bbox":[18.037399999999998,42.7592,18.1374,42.859199999999994],"nd":0,"branch":false,"pop":[],"hs":[{"name":"Al Wadeen","restaurants":12,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"al-wadeen","pending":false,"brands":12,"est":false}]},"Rumah":{"file":null,"ids":[],"region":"","ar":"","center":[25.5434,47.1687],"bbox":[25.493399999999998,47.118700000000004,25.5934,47.2187],"nd":0,"branch":false,"pop":[{"name":"Rumah","n":35683,"lvl":"gov"}],"hs":[{"name":"Rumah","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"rummah","pending":false,"brands":0,"est":false}]},"Bariq":{"file":null,"ids":[],"region":"","ar":"","center":[18.9163,41.9443],"bbox":[18.8663,41.8943,18.9663,41.994299999999996],"nd":0,"branch":false,"pop":[{"name":"Bariq","n":44880,"lvl":"gov"}],"hs":[{"name":"Bariq","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"bariq","pending":false,"brands":0,"est":false}]},"Damad":{"file":null,"ids":[],"region":"","ar":"","center":[17.075,42.7621],"bbox":[17.025,42.7121,17.125,42.812099999999994],"nd":0,"branch":false,"pop":[{"name":"Damad","n":64136,"lvl":"gov"}],"hs":[{"name":"Damad","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"damad","pending":false,"brands":0,"est":false}]},"Ad Dayer":{"file":null,"ids":[],"region":"","ar":"","center":[17.3425,43.1408],"bbox":[17.2925,43.0908,17.392500000000002,43.190799999999996],"nd":0,"branch":false,"pop":[{"name":"Ad Dayer","n":47424,"lvl":"gov"}],"hs":[{"name":"Ad Dayer","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"addayer","pending":false,"brands":0,"est":false}]},"Ad Darb":{"file":null,"ids":[],"region":"","ar":"","center":[17.7203,42.1518],"bbox":[17.6703,42.101800000000004,17.770300000000002,42.2018],"nd":0,"branch":false,"pop":[{"name":"Ad Darb","n":68965,"lvl":"gov"}],"hs":[{"name":"Ad Darb","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"Ad Darb234","pending":false,"brands":0,"est":false}]},"Al Moazam":{"file":null,"ids":[],"region":"","ar":"","center":[27.7308,37.4702],"bbox":[27.680799999999998,37.4202,27.7808,37.520199999999996],"nd":0,"branch":false,"pop":[],"hs":[{"name":"Al Moazam","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"Al Moazam7547","pending":false,"brands":0,"est":false}]},"Al Ais":{"file":null,"ids":[],"region":"","ar":"","center":[25.06,38.1188],"bbox":[25.009999999999998,38.0688,25.11,38.1688],"nd":0,"branch":false,"pop":[{"name":"Al Ais","n":22445,"lvl":"gov"}],"hs":[{"name":"Al Ais","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"al-ais","pending":false,"brands":0,"est":false}]},"Wadi Al Fora'a":{"file":null,"ids":[],"region":"","ar":"","center":[23.307,39.6877],"bbox":[23.256999999999998,39.6377,23.357,39.7377],"nd":0,"branch":false,"pop":[{"name":"Wadi Al Fora'a","n":23120,"lvl":"gov"}],"hs":[{"name":"Wadi Al Fora'a","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"wadi-al-fora'a","pending":false,"brands":0,"est":false}]},"Baish":{"file":null,"ids":[],"region":"","ar":"","center":[17.3581,42.5615],"bbox":[17.3081,42.511500000000005,17.4081,42.6115],"nd":0,"branch":false,"pop":[{"name":"Baish","n":86996,"lvl":"gov"}],"hs":[{"name":"Baish","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"baish","pending":false,"brands":0,"est":false}]},"Al Gamri":{"file":null,"ids":[],"region":"","ar":"","center":[17.0678,42.7826],"bbox":[17.017799999999998,42.732600000000005,17.1178,42.8326],"nd":0,"branch":false,"pop":[],"hs":[{"name":"Al Gamri","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"al-gamri","pending":false,"brands":0,"est":false}]},"Rijal Almaa":{"file":null,"ids":[],"region":"","ar":"","center":[17.3993,43.0694],"bbox":[17.3493,43.019400000000005,17.4493,43.1194],"nd":0,"branch":false,"pop":[{"name":"Rijal Almaa","n":50825,"lvl":"gov"}],"hs":[{"name":"Rijal Almaa","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"rijal-almaa","pending":false,"brands":0,"est":false}]},"Al Mandaq":{"file":null,"ids":[],"region":"","ar":"","center":[20.0845,41.3074],"bbox":[20.034499999999998,41.257400000000004,20.1345,41.3574],"nd":0,"branch":false,"pop":[{"name":"Al Mandaq","n":20010,"lvl":"gov"}],"hs":[{"name":"Al Mandaq","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"al-mandaq","pending":false,"brands":0,"est":false}]},"Al Hijf":{"file":null,"ids":[],"region":"","ar":"","center":[17.8696,44.1813],"bbox":[17.819599999999998,44.1313,17.9196,44.2313],"nd":0,"branch":false,"pop":[],"hs":[{"name":"Al Hijf","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"al-hijf","pending":false,"brands":0,"est":false}]},"Wadi Ibn Hashbal":{"file":null,"ids":[],"region":"","ar":"","center":[18.6092,42.6941],"bbox":[18.5592,42.6441,18.659200000000002,42.744099999999996],"nd":0,"branch":false,"pop":[],"hs":[{"name":"Wadi Ibn Hashbal","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"wadi-ibn-hashbal","pending":false,"brands":0,"est":false}]},"Al Gharith":{"file":null,"ids":[],"region":"","ar":"","center":[21.5897,41.8888],"bbox":[21.5397,41.838800000000006,21.6397,41.9388],"nd":0,"branch":false,"pop":[],"hs":[{"name":"Al Gharith","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"al-gharith","pending":false,"brands":0,"est":false}]},"Al Edabi":{"file":null,"ids":[],"region":"","ar":"","center":[17.2387,42.9411],"bbox":[17.1887,42.8911,17.288700000000002,42.991099999999996],"nd":0,"branch":false,"pop":[{"name":"Al Edabi","n":32940,"lvl":"gov"}],"hs":[{"name":"Al Edabi","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"al-edabi","pending":false,"brands":0,"est":false}]},"Al Jarf":{"file":null,"ids":[],"region":"","ar":"","center":[18.2862,42.206],"bbox":[18.2362,42.156000000000006,18.3362,42.256],"nd":0,"branch":false,"pop":[],"hs":[{"name":"Al Jarf","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"aljarf","pending":false,"brands":0,"est":false}]},"Khubayb Al Reem":{"file":null,"ids":[],"region":"","ar":"","center":[24.3928,45.9546],"bbox":[24.3428,45.9046,24.442800000000002,46.004599999999996],"nd":0,"branch":false,"pop":[],"hs":[{"name":"Khubayb Al Reem","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"safari","pending":false,"brands":0,"est":false}]},"Sajir":{"file":null,"ids":[],"region":"","ar":"","center":[25.1812,44.6038],"bbox":[25.1312,44.5538,25.2312,44.6538],"nd":0,"branch":false,"pop":[],"hs":[{"name":"Sajir","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"sajir","pending":false,"brands":0,"est":false}]},"Al Theebiyah":{"file":null,"ids":[],"region":"","ar":"","center":[28.0855,45.6853],"bbox":[28.0355,45.6353,28.1355,45.735299999999995],"nd":0,"branch":false,"pop":[],"hs":[{"name":"Al Theebiyah","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"Ath-thybiyah","pending":false,"brands":0,"est":false}]},"Salwa":{"file":null,"ids":[],"region":"","ar":"","center":[24.7398,50.7524],"bbox":[24.689799999999998,50.702400000000004,24.7898,50.8024],"nd":0,"branch":false,"pop":[],"hs":[{"name":"Salwa","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"salwa","pending":false,"brands":0,"est":false}]},"Thebea":{"file":null,"ids":[],"region":"","ar":"","center":[26.0275,43.1558],"bbox":[25.9775,43.1058,26.0775,43.205799999999996],"nd":0,"branch":false,"pop":[],"hs":[{"name":"Thebea","restaurants":0,"asian":0,"jp":0,"cn":0,"ko":0,"th":0,"id":0,"sa":0,"district":"thebea","pending":false,"brands":0,"est":false}]}},"scraped":"1 Dec 2026"};
+const COL={'Baytoti':'#b5532c','Maki House':'#2b6cb0','RR':'#7b3fa0','WOK':'#c08a00','Indo Makan':'#1b8a6b','Asian Hub':'#c2367a','Podomoro':'#5b7d1a','Mahra':'#8a5a2b','Zoud':'#3b8fb0'};
+const BR=Object.keys(D.brands);
+const I=D.index;D.cities={};
+const CITIES=Object.keys(I);
+const fmtN=n=>n==null?'–':n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?Math.round(n/1e3)+'k':String(n);
+const popOf=cn=>(I[cn].pop||[]).reduce((a,p)=>a+p.n,0)||null;
+const hsOf=cn=>{const h=I[cn].hs||[];if(!h.length)return null;const as=h.map(x=>x.asian).filter(x=>x!=null);return{r:h.reduce((s,x)=>s+(x.restaurants||0),0),a:as.length?as.reduce((s,x)=>s+x,0):null}};
+let INC=null,showInc=false,MALLS=[],showMalls=true;const PUR=['#e9e2f2','#b9a3d6','#7e57b0','#3d1a6e'],TIERN=['Value','Middle','Upper-middle','Premium'];
+let VER=1,MODE=1,X2={};const PKS=()=>MODE===2?(X2[city]||[]):C().picks;let mSort='pop', showDist=false, fromLoc=null, distN='all', distLab='both', showNames=true, city='Riyadh', sel=new Set(['Baytoti']), showShade=true, showPicks=false, testLL=null, pickedD=null;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const canvas=L.canvas({padding:0.3,tolerance:3});
+const map=L.map('map',{preferCanvas:true,renderer:canvas,zoomControl:true,attributionControl:false,minZoom:5}).setView([24,45],6);
+const cityLocs=c=>Object.keys(D.loc).filter(l=>c==='ALL'||D.loc[l].city===c);
+function selLocs(c=city){const s=new Set([...sel].flatMap(b=>D.brands[b]));return cityLocs(c).filter(l=>s.has(l))}
+function brandLocs(b,c){return D.brands[b].filter(l=>D.loc[l].city===c)}
+const C=()=>D.cities[city];
+const REGINC={"Riyadh":14990,"Makkah":10141,"Madinah":9723,"Qassim":10081,"Eastern Province":11775,"Asir":11264,"Tabuk":11127,"Hail":9269,"Northern Borders":12868,"Jazan":10763,"Najran":7969,"Bahah":11348,"Jawf":10686},REGINC_NAT=11839;
+const incOf=cn=>REGINC[I[cn].region]||null;
+const anorm=s=>String(s||'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/(^|\s)حي(?=\s|$)/g,' ').replace(/(^|\s)ال/g,'$1').replace(/[^؀-ۿ0-9a-zA-Z]/g,'');
+const _ic={};
+function incData(cn){if(_ic[cn])return _ic[cn];if(!INC)return null;const m={};String(I[cn].ar||'').split('/').forEach(p=>{const o=INC.c[anorm(p)];if(o)Object.assign(m,o)});const vals=Object.values(m).map(x=>x[0]).sort((a,b)=>a-b);const th=vals.length>=12?[.25,.5,.75].map(q=>vals[Math.floor(vals.length*q)]):null;return _ic[cn]={m,th}}
+function pOf(d){const x=incData(d.city);return x?x.m[anorm(d.ar)]||null:null}
+function tierOfD(d){const x=incData(d.city),p=x&&x.m[anorm(d.ar)];if(!p||!x.th)return -1;const v=p[0],h=x.th;return v>h[2]?3:v>h[1]?2:v>h[0]?1:0}
+function incLine(d){const v=incOf(d.city);const rl=v?`<p style="margin:0 0 6px">Avg household income: <b>${v.toLocaleString()} SAR/month</b> <small style="color:var(--muted)">(${I[d.city].region} region, ${Math.round(v/REGINC_NAT*100)}% of national)</small></p>`:'';return rl+incLineOld(d)}
+function incLineOld(d){if(!INC)return '';const p=pOf(d),ti=tierOfD(d);if(!p)return `<p class="sub" style="margin:0 0 6px">Income tier: no housing-sales data for this district</p>`;return `<p style="margin:0 0 6px">Income tier: ${ti>=0?`<span class="tag" style="background:${PUR[ti]};color:${ti===0?'#3d1a6e':'#fff'}">${TIERN[ti]}</span>`:'<b>n/a</b>'} · home price <b>${p[0].toLocaleString()} SAR/m²</b> <small style="color:var(--muted)">(${p[1]} sales, 2024–26)</small></p>`}
+function incCard(cn){const v=incOf(cn);if(!v)return '';return `<div class="row" style="grid-template-columns:1fr 1fr"><div class="m"><b>${v.toLocaleString()}</b><span>Avg household income, SAR/month · ${I[cn].region} region</span></div><div class="m"><b>${Math.round(v/REGINC_NAT*100)}%</b><span>of the national average (${REGINC_NAT.toLocaleString()})</span></div></div><p class="sub">Income: GASTAT household survey 2023 (via KAPSARC), disposable income per household, Saudi and non-Saudi together. It is a regional figure, not specific to this city. Income is published by region only. District tiers use home prices, ranked inside the city.</p>`}
+function covFor(cname,locs,d){if(!locs.length||!D.cities[cname])return 0;const s=D.cities[cname].setcov[[...locs].sort().join('|')];return s?s[d.i]:0}
+const covD=d=>covFor(d.city,selLocs(d.city),d);
+const cov=d=>covFor(city,selLocs(),d);
+function color(c){return c>=0.8?css('--good'):c>=0.2?css('--part'):css('--gap')}
+function styleD(d){if(showInc&&d.city===city){const ti=tierOfD(d),hi=pickedD===d;return{color:hi?css('--ink'):css('--landline'),weight:hi?2.5:.8,fillColor:ti<0?css('--land'):PUR[ti],fillOpacity:ti<0?.1:.55}}
+ const act=d.city===city;const c=act?cov(d):0;const on=act&&showShade&&d.resi&&selLocs().length;
+ const hi=pickedD===d;
+ return{color:hi?css('--ink'):css('--landline'),weight:hi?2.5:.8,fillColor:on?color(c):css('--land'),fillOpacity:on?(c>=0.8?.25:c>=0.2?.3:.34):.1}}
+function km(a,b){const R=6371,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t;const x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+// district layers load per city, on demand
+const cityBounds={};for(const cn of CITIES){const b=I[cn].bbox;cityBounds[cn]=L.latLngBounds([b[0],b[1]],[b[2],b[3]])}
+const dlg=L.featureGroup().addTo(map),layers={};
+function restyleD(){for(const k in layers)layers[k].setStyle(f=>styleD(f.properties))}
+async function loadCity(cn){
+ if(D.cities[cn])return D.cities[cn];
+ let c;if(I[cn].file){const r=await fetch(I[cn].file);if(!r.ok)throw new Error(r.status);c=await r.json()}else c={districts:[],setcov:{},picks:[]};
+ c.districts.forEach((d,i)=>{d.i=i;d.city=cn});D.cities[cn]=c;
+ layers[cn]=L.geoJSON({type:'FeatureCollection',features:c.districts.map(d=>({type:'Feature',properties:d,geometry:d.geo}))},{
+  renderer:canvas,style:f=>styleD(f.properties),
+  onEachFeature:(f,l)=>{const d=f.properties;
+   l.bindTooltip(()=>{const c=covD(d);return `<b>${d.en}</b> · ${d.ar}<br>${d.km2} km²`+(selLocs(d.city).length?` · ${Math.round(c*100)}% covered`:'')+(incOf(d.city)?`<br>Avg household income: ${incOf(d.city).toLocaleString()} SAR/month`:'')+(tierOfD(d)>=0?`<br>Home-price tier: ${TIERN[tierOfD(d)]} · ${pOf(d)[0].toLocaleString()} SAR/m²`:'')},{sticky:true});
+   l.on('click',ev=>{L.DomEvent.stopPropagation(ev);if(d.city!==city)setCity(d.city,false).then(()=>showDistrict(d));else showDistrict(d)})}
+ }).addTo(dlg);
+ return c;
+}
+const labels=L.layerGroup().addTo(map), circ=L.layerGroup().addTo(map), pins=L.layerGroup().addTo(map), pk=L.layerGroup(), tst=L.layerGroup().addTo(map), distL=L.layerGroup().addTo(map);
+function drawLabels(){
+ labels.clearLayers();const z=map.getZoom();if(!showNames||z<11)return;const b=map.getBounds().pad(0.1);
+ for(const cn of Object.keys(D.cities))for(const d of D.cities[cn].districts){
+  if(!b.contains(d.c))continue;if(z<12&&d.km2<3)continue;
+  L.tooltip({permanent:true,direction:'center',className:'dlab',interactive:false}).setLatLng(d.c)
+   .setContent(z>=13?`${d.en}<br><span>${d.ar}</span>`:d.en).addTo(labels)}
+}
+map.on('zoomend moveend',drawLabels);
+map.on('zoomend',()=>{if(city!=='ALL'||map.getZoom()<10)return;const c=map.getCenter();
+ const hit=CITIES.filter(cn=>cityBounds[cn].contains(c)).sort((a,b)=>(popOf(b)||0)-(popOf(a)||0))[0];if(hit)setCity(hit,false)});
+const selAt=l=>[...sel].filter(b=>D.brands[b].includes(l));
+const selName=()=>!sel.size?'no brand':sel.size===BR.length?'all brands':[...sel].join(' + ');
+const short=l=>city==='ALL'?l:l.split(' · ')[1];
+function fitCity(){
+ if(city==='ALL'){map.fitBounds(L.latLngBounds(CITIES.map(c=>I[c].center)).pad(0.05));return}
+ if(!C().districts.length){map.setView(I[city].center,12);return}
+ const r=C().districts.filter(d=>d.resi).map(d=>d.c);
+ map.fitBounds(L.latLngBounds(r.length?r:C().districts.map(d=>d.c)).pad(city==='Riyadh'?-0.05:0.05));
+}
+function drawBranches(){
+ circ.clearLayers();pins.clearLayers();
+ const all=city==='ALL';
+ selLocs().forEach(l=>{
+  const v=D.loc[l],p=v.c;const bs=selAt(l);const c=sel.size===1?COL[[...sel][0]]:css('--accent');
+  L.circle(p,{renderer:canvas,radius:5000,color:c,weight:1.5,fillOpacity:all?.15:.03,dashArray:all?null:'4 4',interactive:false}).addTo(circ);
+  const dots=bs.map(b=>`<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${COL[b]};margin-right:2px"></i>`).join('');
+  const ap=v.prec.startsWith('approximate');const m=L.circleMarker(p,{renderer:canvas,radius:all?4:6,color:ap?c:'#fff',weight:2,fillColor:ap?'#fff':c,fillOpacity:1,dashArray:ap?'2 2':null}).addTo(pins);
+  if(showDist)m.on('click',e=>{L.DomEvent.stopPropagation(e);setFrom(l)});
+  else m.bindPopup(`<b>${l}</b><br>${bs.join('<br>')}${v.prec.startsWith('approximate')?`<br><span class="prec">${v.prec}</span>`:''}`);
+  if(!all)m.bindTooltip(sel.size>1?`${short(l)} ${dots}`:short(l),{permanent:true,direction:'right',className:'blab',offset:[6,0]});
+ });
+ if(!all&&!C().districts.length){L.circleMarker(I[city].center,{renderer:canvas,radius:9,color:css('--ink'),weight:2,fillColor:css('--accent'),fillOpacity:.6}).addTo(pins).bindTooltip(city,{permanent:true,direction:'right',className:'blab',offset:[10,0]})}
+ if(all){CITIES.forEach(cn=>{const p=popOf(cn),h=hsOf(cn);const rad=p?Math.max(3,Math.min(18,Math.sqrt(p/1e4))):3;
+   L.circleMarker(I[cn].center,{renderer:canvas,radius:rad,color:css('--muted'),weight:1,fillColor:css('--muted'),fillOpacity:.25}).addTo(pins)
+    .bindTooltip(`<b>${cn}</b>${p?`<br>${p.toLocaleString()} people`:''}${h?`<br>${h.r.toLocaleString()} HS restaurants · ${h.a} Asian`:''}`,{sticky:true}).on('click',()=>setCity(cn))});
+  CITIES.forEach(cn=>{const ls=selLocs(cn).map(l=>D.loc[l].c);if(!ls.length)return;
+  const ctr=[ls.reduce((a,b)=>a+b[0],0)/ls.length,ls.reduce((a,b)=>a+b[1],0)/ls.length];
+  L.marker(ctr,{opacity:0}).bindTooltip(`${cn} · ${ls.length}`,{permanent:true,direction:'right',className:'blab',offset:[10,0]}).on('click',()=>setCity(cn)).addTo(pins)})}
+}
+// ---------- distances between branches ----------
+const ROAD=1.3; // straight line to road distance factor for Saudi city grids
+function drive(km){const d=km*ROAD;const v=d<=5?28:d<=15?38:d<=40?55:80;return{d,min:Math.round(3+d/v*60)}}
+const fmtMin=m=>m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`;
+const gdir=(a,b)=>`https://www.google.com/maps/dir/?api=1&origin=${a[0]},${a[1]}&destination=${b[0]},${b[1]}&travelmode=driving`;
+function lab(k){const r=drive(k);return distLab==='km'?`${k.toFixed(1)} km`:distLab==='drive'?`${r.d.toFixed(1)} km drive`:distLab==='time'?`${fmtMin(r.min)}`:`${k.toFixed(1)} km · ${fmtMin(r.min)}`}
+function line(a,b,lbl,strong){
+ const dense=!strong&&distN!=='1'&&map.getZoom()<13;
+ const pl=L.polyline([a,b],{renderer:canvas,color:strong?css('--ink'):css('--muted'),weight:strong?2:(distN==='all'?1.2:1.5),opacity:strong?.85:(distN==='all'?.5:.7),dashArray:strong?null:'5 5',interactive:dense}).addTo(distL);
+ if(dense){pl.bindTooltip(lbl,{sticky:true,className:'klab'});return}
+ L.tooltip({permanent:true,direction:'center',className:'klab',interactive:false}).setLatLng([(a[0]+b[0])/2,(a[1]+b[1])/2]).setContent(lbl).addTo(distL);
+}
+map.on('zoomend',()=>{if(showDist)drawDist()});
+function drawDist(){
+ distL.clearLayers();if(!showDist)return;
+ const locs=selLocs();
+ if(fromLoc&&locs.includes(fromLoc)){
+  const a=D.loc[fromLoc];
+  locs.filter(o=>o!==fromLoc&&D.loc[o].city===a.city).forEach(o=>{const k=km(a.c,D.loc[o].c);line(a.c,D.loc[o].c,lab(k),true)});
+  return}
+ const seen=new Set();
+ locs.forEach(l=>{const a=D.loc[l];
+  let near=locs.filter(o=>o!==l&&D.loc[o].city===a.city).map(o=>[o,km(a.c,D.loc[o].c)]).sort((x,y)=>x[1]-y[1]);
+  if(distN!=='all')near=near.slice(0,+distN);
+  near.forEach(([o,k])=>{const key=[l,o].sort().join('#');if(seen.has(key))return;seen.add(key);
+   line(a.c,D.loc[o].c,lab(k),false)})});
+}
+function pairTable(){
+ const locs=selLocs(),seen=new Set(),rows=[];
+ locs.forEach(l=>{const a=D.loc[l];let near=locs.filter(o=>o!==l&&D.loc[o].city===a.city).map(o=>[o,km(a.c,D.loc[o].c)]).sort((x,y)=>x[1]-y[1]);
+  if(distN!=='all')near=near.slice(0,+distN);
+  near.forEach(([o,k])=>{const key=[l,o].sort().join('#');if(seen.has(key))return;seen.add(key);rows.push({a:l,b:o,k,...drive(k)})})});
+ if(!rows.length)return '';
+ rows.sort((x,y)=>x.k-y.k);
+ return `<p class="lbl" style="margin:10px 0 4px">All ${rows.length} pairs · shortest first</p><div style="overflow-x:auto;max-height:340px;overflow-y:auto"><table class="dtab"><thead><tr><th>Between</th><th class="n">Straight</th><th class="n">Est. time</th><th></th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td>${short(r.a)} ↔ ${short(r.b)}</td><td class="n">${r.k.toFixed(1)} km</td><td class="n">${fmtMin(r.min)}</td><td><a href="${gdir(D.loc[r.a].c,D.loc[r.b].c)}" target="_blank" rel="noopener">Route ↗</a></td></tr>`).join('')}
+ </tbody></table></div><p class="note" style="margin-top:6px">Est. time = straight × 1.3 road factor at typical city speeds, normal traffic. Route opens the real road route and live time in Google Maps.</p>`;
+}
+function setFrom(l){fromLoc=l;pickedD=null;testLL=null;tst.clearLayers();restyleD();drawDist();distPanel();try{document.getElementById('test').scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}}
+function distPanel(){
+ const t=document.getElementById('test');
+ if(!showDist){if(!pickedD&&!testLL)t.className='';return}
+ const locs=selLocs();
+ if(!fromLoc||!locs.includes(fromLoc)){
+  t.className='on';
+  t.innerHTML=`<p class="lbl" style="margin:0 0 6px">Distances between branches</p><p style="margin:0">${distN==='all'?'Lines join every pair of selected branches in the city.':distN==='2'?'Lines join each branch to its 2 nearest branches.':'Lines join each branch to its nearest branch.'} ${distN!=='1'?'Zoom in to read every label, or hover a line. ':''}<b>Tap any branch pin</b> (or a row in the Branches table) to focus on one branch.</p>${pairTable()}`;
+  return}
+ const a=D.loc[fromLoc];
+ const rows=locs.filter(o=>o!==fromLoc&&D.loc[o].city===a.city).map(o=>{const k=km(a.c,D.loc[o].c);return{o,k,...drive(k)}}).sort((x,y)=>x.k-y.k);
+ const shared=o=>{const s=selAt(o).filter(b=>selAt(fromLoc).includes(b));return s.length?`<br><small style="color:var(--muted)">${s.join(', ')}</small>`:''};
+ t.className='on';
+ t.innerHTML=`<p class="lbl" style="margin:0 0 6px">Distances from</p><h3>${short(fromLoc)}</h3>
+ <p style="margin:0 0 6px;color:var(--muted);font-size:12px">${selAt(fromLoc).join(', ')}</p>
+ ${rows.length?`<div style="overflow-x:auto"><table class="dtab"><thead><tr><th>To branch</th><th class="n">Straight</th><th class="n">Est. drive</th><th class="n">Est. time</th><th></th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td>${short(r.o)}${shared(r.o)}</td><td class="n">${r.k.toFixed(1)} km</td><td class="n">${r.d.toFixed(1)} km</td><td class="n">${fmtMin(r.min)}</td><td><a href="${gdir(a.c,D.loc[r.o].c)}" target="_blank" rel="noopener">Route ↗</a></td></tr>`).join('')}
+ </tbody></table></div>`:`<p style="margin:0">No other selected branch in ${a.city}.</p>`}
+ <p class="note" style="margin-top:8px">Straight = exact distance between your pins. Est. drive = straight × 1.3, the usual road detour in Saudi cities. Est. time assumes normal traffic; peak hours can take 1.5× longer. Tap <b>Route</b> for the real road route and live arrival time in Google Maps.</p>
+ <button class="btn" id="dclr" style="margin-top:8px">Back to nearest-branch view</button>`;
+ document.getElementById('dclr').onclick=()=>{fromLoc=null;drawDist();distPanel()};
+}
+function drawPicks(){
+ pk.clearLayers();const box=document.getElementById('picks');box.innerHTML='';
+ if(city==='ALL'||!PKS().length)return;
+ PKS().forEach((p,i)=>{
+  const ic=L.divIcon({className:'',html:`<div class="num" style="box-shadow:0 0 0 2px #fff">${i+1}</div>`,iconSize:[24,24],iconAnchor:[12,12]});
+  L.circle([p.lat,p.lon],{renderer:canvas,radius:5000,color:css('--pick'),weight:1,fillColor:css('--pick'),fillOpacity:.06,interactive:false}).addTo(pk);
+  L.marker([p.lat,p.lon],{icon:ic}).on('click',()=>testAt([p.lat,p.lon])).addTo(pk);
+  const el=document.createElement('div');el.className='pick';el.tabIndex=0;
+  el.innerHTML=MODE===2?`<div class="num">${i+1}</div><div><p><b>Demand index ${p.idx}/100</b>${p.mall?` · near ${p.mall}`:''}</p><small>${p.n} delivery restaurants within 2 km (${p.asian} Asian) · ${p.bk<30?p.bk+' km from nearest PFC branch':'no PFC branch in this city'}</small></div>`:`<div class="num">${i+1}</div><div><p><b>${p.adds.slice(0,2).join(' / ')}</b></p><small>Reaches ${p.adds.length} uncovered districts: ${p.adds.slice(0,6).join(', ')}${p.adds.length>6?'…':''}</small></div>`;
+  el.onclick=()=>{if(!showPicks){showPicks=true;document.getElementById('tPicks').checked=true;pk.addTo(map)}map.setView([p.lat,p.lon],12);testAt([p.lat,p.lon])};
+  el.onkeydown=e=>{if(e.key==='Enter')el.onclick()};
+  box.appendChild(el);
+ });
+}
+function counts(cname,locs){let g=0,p=0,x=0;D.cities[cname].districts.forEach(d=>{if(!d.resi)return;const c=covFor(cname,locs,d);c>=.8?g++:c>=.2?p++:x++});return[g,p,x]}
+function kpis(){
+ const all=city==='ALL';document.getElementById('kbox').hidden=all;document.getElementById('pbox').hidden=all||!PKS().length;
+ hint.textContent=all?'Zoom into a city or pick it from the list to see its districts':'Tap a district for details';
+ if(all)return;
+ const l=selLocs();const [g,p,x]=counts(city,l);const ok=l.length>0;
+ k1.textContent=ok?g:'0';k2.textContent=ok?p:'0';k3.textContent=ok?x:C().districts.filter(d=>d.resi).length;
+ bname.textContent=`· ${selName()} · of ${C().districts.filter(d=>d.resi).length}`}
+function btab(){const th=document.querySelector('#btab thead'),tb=document.querySelector('#btab tbody');tb.innerHTML='';
+ const dot=b=>`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COL[b]};margin-right:6px"></i>`;
+ if(city==='ALL'){
+  btl.textContent=`All ${CITIES.length} cities · tap a column to sort, a row to open`;
+  const cols=[['City','name'],['People','pop'],['HS rest.','hr'],['HS Asian','ha'],['Income SAR/mo','inc'],['Your branches','br']];
+  th.innerHTML='<tr>'+cols.map(([n,k],i)=>`<th class="sort${i?' n':''}" data-k="${k}">${n}${mSort===k?' ↓':''}</th>`).join('')+'</tr>';
+  th.querySelectorAll('th').forEach(x=>x.onclick=()=>{mSort=x.dataset.k;btab()});
+  const rows=CITIES.map(cn=>{const h=hsOf(cn);return{cn,pop:popOf(cn),hr:h?.r??null,ha:h?.a??null,inc:incOf(cn),br:selLocs(cn).length}});
+  rows.sort((a,b)=>mSort==='name'?a.cn.localeCompare(b.cn):((b[mSort]??-1)-(a[mSort]??-1)));
+  rows.forEach(r=>{const tr=document.createElement('tr');tr.className='click';
+   tr.innerHTML=`<td>${r.cn}</td><td class="n">${fmtN(r.pop)}</td><td class="n">${r.hr==null?'–':r.hr.toLocaleString()}</td><td class="n">${r.ha==null?'–':r.ha}</td><td class="n">${r.inc?r.inc.toLocaleString():'–'}</td><td class="n">${r.br||''}</td>`;
+   tr.onclick=()=>setCity(r.cn);tb.appendChild(tr)});
+  return}
+ btl.textContent=`Coverage by brand · ${city} · tap to view one`;
+ th.innerHTML='<tr><th>Brand</th><th class="n">Branches</th><th class="n">Covered</th><th class="n">Gaps</th></tr>';
+ BR.forEach(b=>{const ls=brandLocs(b,city);if(!ls.length)return;const [g,p,x]=counts(city,ls);
+  const tr=document.createElement('tr');tr.className='click';
+  tr.innerHTML=`<td>${dot(b)}${b}</td><td class="n">${ls.length}</td><td class="n">${g}</td><td class="n">${x}</td>`;
+  tr.onclick=()=>{sel=new Set([b]);refresh()};tb.appendChild(tr)});
+ const missing=BR.filter(b=>!brandLocs(b,city).length);
+ if(missing.length){const tr=document.createElement('tr');tr.innerHTML=`<td colspan="4" style="color:var(--muted);font-size:12px">Not in ${city}: ${missing.join(', ')}</td>`;tb.appendChild(tr)}
+}
+function ltab(){const tb=document.querySelector('#ltab tbody');tb.innerHTML='';
+ const locs=selLocs();brn.textContent=`· ${locs.length}`;
+ const C2=city==='ALL'?null:C();
+ locs.map(l=>{const p=D.loc[l].c;const n=C2?C2.districts.filter(d=>d.resi&&km(d.c,p)<=5).length:'';
+  const ov=locs.filter(o=>o!==l&&km(D.loc[o].c,p)<10).length;return{l,n,ov}})
+ .sort((a,b)=>b.ov-a.ov||a.l.localeCompare(b.l)).forEach(r=>{const tr=document.createElement('tr');tr.className='click';
+  const bs=selAt(r.l),v=D.loc[r.l];
+  tr.innerHTML=`<td>${short(r.l)}${sel.size>1?`<br><small style="color:var(--muted)">${bs.join(', ')}</small>`:''}${v.prec.startsWith('approximate')?`<br><span class="prec">${v.prec}</span>`:''}</td><td class="n">${r.n}</td><td class="n">${r.ov>=3?`<span class="tag warn">${r.ov}</span>`:r.ov}</td>`;
+  tr.onclick=()=>{if(city==='ALL')setCity(v.city,false);if(showDist){setFrom(r.l);map.setView(v.c,12)}else map.setView(v.c,13)};tb.appendChild(tr)})}
+function showDistrict(d){
+ pickedD=d;restyleD();
+ const c=cov(d);const t=document.getElementById('test');t.className='on';
+ const rows=[...sel].map(b=>{const ls=brandLocs(b,city);if(!ls.length)return `<tr><td>${b}</td><td colspan="2" style="color:var(--muted)">not in ${city}</td></tr>`;
+  const n=ls.map(l=>[l,km(D.loc[l].c,d.c)]).sort((a,b)=>a[1]-b[1])[0];
+  const ok=n[1]<=5;return `<tr><td>${b}</td><td>${short(n[0])}</td><td class="n" style="color:${ok?'var(--good)':'var(--gap)'}">${n[1].toFixed(1)} km</td></tr>`}).join('');
+ const state=!selLocs().length?'':c>=.8?'<span class="tag">Covered</span>':c>=.2?'<span class="tag warn">Partly covered</span>':'<span class="tag" style="color:var(--gap);background:color-mix(in srgb,var(--gap) 15%,transparent)">Not covered</span>';
+ t.innerHTML=`<p class="lbl" style="margin:0 0 6px">District · ${city}</p><h3>${d.en} · ${d.ar}</h3>
+ <p style="margin:0 0 6px">${d.km2} km² · ${selLocs().length?Math.round(c*100)+'% inside 5 km ':''}${state}${d.resi?'':' <span class="tag warn">outskirts / non-residential</span>'}</p>
+ ${incLine(d)}
+ ${sel.size?`<table><thead><tr><th>Brand</th><th>Nearest branch</th><th class="n">Distance</th></tr></thead><tbody>${rows}</tbody></table>
+ <p class="note" style="margin-top:6px">Distance from the middle of the district, in a straight line.</p>`:''}
+ <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/@${d.c[0]},${d.c[1]},15z">Open in Google Maps</a><button class="btn" id="tb">Test a new branch here</button><button class="btn" id="clr">Close</button></div>`;
+ document.getElementById('tb').onclick=()=>testAt(d.c);
+ document.getElementById('clr').onclick=closePanel;
+}
+function closePanel(){tst.clearLayers();document.getElementById('test').className='';testLL=null;pickedD=null;restyleD()}
+function testAt(ll){
+ if(city==='ALL')return;
+ tst.clearLayers();ll=[+(+ll[0]).toFixed(4),+(+ll[1]).toFixed(4)];testLL=ll;
+ L.circle(ll,{renderer:canvas,radius:5000,color:css('--pick'),weight:2.5,fillColor:css('--pick'),fillOpacity:.1,interactive:false}).addTo(tst);
+ L.circleMarker(ll,{renderer:canvas,radius:7,color:'#fff',weight:2,fillColor:css('--pick'),fillOpacity:1,interactive:false}).addTo(tst);
+ const R=C().districts.filter(d=>d.resi);
+ const near=R.filter(d=>km(d.c,ll)<=5);
+ const gain=near.filter(d=>cov(d)<0.5).sort((a,b)=>cov(a)-cov(b));
+ const host=C().districts.reduce((a,d)=>km(d.c,ll)<km(a.c,ll)?d:a);
+ const t=document.getElementById('test');t.className='on';
+ t.innerHTML=`<p class="lbl" style="margin:0 0 6px">Test branch · ${selName()}</p><h3>${host.en} · ${host.ar}</h3>
+ <p style="margin:0">Adds <b>${gain.length}</b> districts that are under 50% covered today, out of ${near.length} within 5 km.</p>
+ <p class="note" style="margin-top:6px">${gain.map(d=>d.en).join(', ')||'Area already covered.'}</p>
+ <p style="margin:6px 0 0;font:500 12px var(--mono);color:var(--muted)">${ll[0]}, ${ll[1]}</p>
+ <button class="btn" id="clr" style="margin-top:8px">Clear test</button>`;
+ document.getElementById('clr').onclick=closePanel;
+}
+function cityCard(){
+ const el=document.getElementById('cityCard');
+ if(city==='ALL'){const tp=CITIES.reduce((a,c)=>a+(popOf(c)||0),0);
+  el.innerHTML=`<p class="sub">${CITIES.length} cities (${CITIES.filter(c=>I[c].nd).length} with district maps) · ${CITIES.filter(c=>I[c].hs).length} on HungerStation · ${fmtN(tp)} people in total</p>`;return}
+ const m=I[city],pops=m.pop||[],hs=m.hs||[];
+ const comps=[...new Set([...pops.map(p=>p.name),...hs.map(h=>h.name)])];
+ const block=(nm)=>{const p=pops.find(x=>x.name===nm),h=hs.find(x=>x.name===nm);
+  const per=p&&h&&h.restaurants?(h.restaurants/p.n*1e4).toFixed(0):null;
+  return `${comps.length>1?`<p class="comp">${nm}</p>`:''}<div class="row">
+   <div class="m"><b>${p?fmtN(p.n):'–'}</b><span>People${p&&p.lvl==='gov'?' (governorate)':''}</span></div>
+   <div class="m"><b>${h?.restaurants!=null?h.restaurants.toLocaleString():'–'}</b><span>HS restaurants in city${per?` · ${per}/10k ppl`:''}${h&&h.brands?` · ${h.brands.toLocaleString()} brands`:''}</span></div>
+   <div class="m"><b>${h?h.pending?'…':(h.est?'~':'')+h.asian:'–'}</b><span>${h&&h.pending?'Asian · count pending':`HS Asian${h&&h.restaurants&&h.asian!=null?` · ${(h.asian/h.restaurants*100).toFixed(1)}%`:''}`}</span></div></div>${h&&!h.pending&&h.asian?`<p class="sub">Japanese & sushi ${h.jp} · Chinese & wok ${h.cn} · Korean ${h.ko} · Thai ${h.th} · Indonesian & SE Asian ${h.id} (a place can fall in more than one). Indian & Pakistani (not in Asian total): ${h.sa}${h.est?'. ~ Estimated from a 1 am read scaled to the afternoon total.':''}</p>`:''}`};
+ el.innerHTML=(comps.length?comps.map(block).join(''):block(city))+incCard(city)+`<p class="sub">${m.region?m.region+' region · ':''}${m.nd?m.nd+' districts':'no district map for this city, shown as a point'}${hs.length?'':' · not found on HungerStation'}</p>${hs.length?`<p class="sub">HS = restaurant branches physically located in the city, each counted once, from a full read of HungerStation on ${D.scraped}. Asian = East & Southeast Asian (Chinese, Japanese, Korean, Thai, Indonesian, pan-Asian).</p>`:''}`;
+}
+function chips(){const c=document.getElementById('chips');c.innerHTML='';
+ BR.forEach(b=>{const el=document.createElement('button');el.className='chip';el.setAttribute('aria-pressed',sel.has(b));
+  const n=city==='ALL'?D.brands[b].length:brandLocs(b,city).length;
+  el.innerHTML=`<i style="background:${COL[b]}"></i>${b} <small style="opacity:.7">${n}</small>`;
+  el.onclick=()=>{sel.has(b)?sel.delete(b):sel.add(b);refresh()};c.appendChild(el)});
+ const a=document.createElement('button');a.className='btn';a.textContent='Select all';a.onclick=()=>{sel=new Set(BR);refresh()};
+ const n=document.createElement('button');n.className='btn';n.textContent='Clear';n.onclick=()=>{sel=new Set();refresh()};
+ c.append(a,n)}
+function drawMalls(){
+ if(!window.mallL)window.mallL=L.layerGroup().addTo(map);mallL.clearLayers();if(!showMalls)return;
+ const locs=selLocs('ALL'),nm=sel.size?selName():null;
+ MALLS.forEach(m=>{
+  const near=CITIES.map(cn=>[cn,km(I[cn].center,[m.lat,m.lon])]).sort((a,b)=>a[1]-b[1])[0];const cname=near&&near[1]<45?near[0]:'';
+  let best=null;locs.forEach(l=>{const k=km(D.loc[l].c,[m.lat,m.lon]);if(!best||k<best.k)best={l,k}});
+  const ic=L.divIcon({className:'',html:'<div style="width:18px;height:18px;border-radius:5px;background:#e08a00;border:2px solid #fff;color:#fff;font:700 11px/14px var(--sans);text-align:center;box-shadow:0 0 0 1px rgba(0,0,0,.35)">M</div>',iconSize:[18,18],iconAnchor:[9,9]});
+  const cover=best?(best.k<=5?`<span style="color:var(--good)">Inside the 5 km circle of ${short(best.l)} (${best.k.toFixed(1)} km)</span>`:`<span style="color:var(--gap)">Nearest ${nm} branch: ${short(best.l)}, ${best.k.toFixed(1)} km</span>`):'Select a brand to see coverage';
+  L.marker([m.lat,m.lon],{icon:ic,zIndexOffset:500}).bindPopup(`<b>${m.n}</b>${m.ar?' · '+m.ar:''}<br>${cname?cname+'<br>':''}${cover}<br><small style="color:var(--muted)">${m.how==='listed'?'Location: Wikidata':m.how==='osm'?'Location: OpenStreetMap':m.how==='overture'?'Location: Overture Maps (open data)':m.how==='pin'?'Location: your branch pin':'Approximate: located by the prayer room inside the mall (Wikidata)'}</small><br><a href="https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lon}" target="_blank" rel="noopener">Open in Google Maps</a>`).bindTooltip(m.n,{direction:'top'}).addTo(mallL)})
+}
+function refresh(){cityCard();chips();kpis();btab();ltab();restyleD();drawBranches();drawDist();drawMalls();
+ if(testLL)testAt(testLL);else if(pickedD&&pickedD.city===city)showDistrict(pickedD);else if(showDist)distPanel()}
+async function setCity(c,fit=true){document.querySelector('.wrap').classList.add('loading');try{if(c!=='ALL')await loadCity(c)}catch(e){document.querySelector('.wrap').classList.remove('loading');hint.textContent='Could not load '+c+'. Check your connection and pick it again.';return}document.querySelector('.wrap').classList.remove('loading');city=c;document.getElementById('city').value=c;if(fromLoc&&c!=='ALL'&&D.loc[fromLoc].city!==c)fromLoc=null;
+ tst.clearLayers();testLL=null;pickedD=null;document.getElementById('test').className='';
+ if(fit)fitCity();drawPicks();if(showPicks&&city!=='ALL')pk.addTo(map);else pk.remove();refresh()}
+const cs=document.getElementById('city');
+{const add=(p,v,txt)=>{const o=document.createElement('option');o.value=v;o.textContent=txt;p.appendChild(o)};
+ add(cs,'ALL','All cities · market overview');
+ const lab=cn=>{const p=popOf(cn),h=hsOf(cn);return `${cn}${p?` · ${fmtN(p)} people`:''}${h?` · ${h.r.toLocaleString()} HS`:''}`};
+ const g1=document.createElement('optgroup');g1.label='Cities with your branches';
+ CITIES.filter(c=>I[c].branch).sort((a,b)=>cityLocs(b).length-cityLocs(a).length).forEach(c=>add(g1,c,`${lab(c)} · ${cityLocs(c).length} locations`));
+ const g2=document.createElement('optgroup');g2.label='Other cities · largest first';
+ CITIES.filter(c=>!I[c].branch).sort((a,b)=>(popOf(b)||0)-(popOf(a)||0)||a.localeCompare(b)).forEach(c=>add(g2,c,lab(c)));
+ cs.append(g1,g2)}
+cs.onchange=e=>setCity(e.target.value);
+document.getElementById('tNames').onchange=e=>{showNames=e.target.checked;drawLabels()};
+document.getElementById('distN').onchange=e=>{distN=e.target.value;drawDist();distPanel()};
+document.getElementById('distLab').onchange=e=>{distLab=e.target.value;drawDist()};
+document.getElementById('tDist').onchange=e=>{showDist=e.target.checked;document.getElementById('distCtl').hidden=!showDist;if(!showDist)fromLoc=null;drawBranches();drawDist();distPanel()};
+document.getElementById('tShade').onchange=e=>{showShade=e.target.checked;restyleD()};
+document.getElementById('tMalls').onchange=e=>{showMalls=e.target.checked;document.getElementById('mallLeg').hidden=!showMalls;drawMalls()};
+document.getElementById('tInc').onchange=e=>{showInc=e.target.checked;const lg=document.getElementById('incLeg');lg.hidden=!showInc;lg.innerHTML=[3,2,1,0].map(i=>`<div><span class="sw" style="background:${PUR[i]}"></span>${TIERN[i]}</div>`).join('')+'<div style="font-size:11px;color:var(--muted)">Tier = typical home price per m² (Ministry of Justice sales) compared with other districts in the same city. It is a wealth proxy, not salary. Grey = no data</div>';restyleD()};
+fetch('x2.json').then(r=>r.json()).then(j=>{X2=j;if(MODE===2){drawPicks();refresh()}}).catch(()=>{});
+function setMode(m){MODE=m;document.getElementById('pm1').classList.toggle('on',m===1);document.getElementById('pm2').classList.toggle('on',m===2);
+ const t=document.querySelector('#pbox .lbl'),n=document.querySelector('#pbox .note');
+ if(m===2){t.textContent='Where to open next · restaurant demand';n.textContent='Ranked by delivery demand: total HungerStation rating counts of restaurants within 2 km (a proxy for how much people order there, not PFC sales). Spots are at least 4 km from any PFC branch and 5 km apart. Not Google data: no $$ or Google reviews. Check rent and the exact site before deciding.'}
+ else{t.textContent='Where to open next · coverage gaps';n.textContent=n.dataset.v1}
+ showPicks=true;document.getElementById('tPicks').checked=true;pk.addTo(map);drawPicks();refresh()}
+function setVer(v){VER=v;document.getElementById('v1').classList.toggle('on',v===1);document.getElementById('v2').classList.toggle('on',v===2);
+ document.getElementById('ui2').disabled=(v===1);setTimeout(()=>map.invalidateSize(),50)}
+document.getElementById('pm1').onclick=()=>setMode(1);document.getElementById('pm2').onclick=()=>setMode(2);
+(function(){const n=document.querySelector('#pbox .note');n.dataset.v1=n.textContent})();
+document.getElementById('v1').onclick=()=>setVer(1);document.getElementById('v2').onclick=()=>setVer(2);
+document.getElementById('tPicks').onchange=e=>{showPicks=e.target.checked;showPicks&&city!=='ALL'?pk.addTo(map):pk.remove()};
+setCity('Riyadh');drawLabels();
+fetch('malls.json').then(r=>r.json()).then(j=>{MALLS=j;drawMalls()}).catch(()=>{});
+fetch('inc.json').then(r=>r.json()).then(j=>{INC=j;for(const k in _ic)delete _ic[k];restyleD();if(pickedD)showDistrict(pickedD)}).catch(()=>{});
+const restyle=()=>{restyleD();drawBranches();drawDist();drawPicks()};
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
+new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+(function(){let REST=null,rl=L.layerGroup().addTo(map);const on=()=>document.getElementById('tRest').checked,asia=()=>document.getElementById('tRestA').checked,cat=()=>document.getElementById('restCat').value;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const rend=L.canvas({padding:.4});
+function draw(fit){rl.clearLayers();if(!on()||!REST)return;const pts=[];const rs=REST.filter(r=>(!asia()||r.a)&&(!cat()||r.t.includes(cat()))).sort((a,b)=>a.a-b.a);
+ rs.forEach(r=>{const col=r.a?'#c2185b':'#6b7a74';const m=L.circleMarker([r.lat,r.lon],{renderer:rend,radius:r.a?7:3.5,color:'#fff',weight:1,fillColor:col,fillOpacity:.9}).bindTooltip(()=>r.n+(r.rt?' · '+r.rt+'★ ('+r.rc+')':''),{direction:'top'}).bindPopup(()=>'<b>'+esc(r.n)+'</b><br>Category: '+(esc(r.t.join(', '))||'not tagged')+'<br>Rating: '+(r.rt?r.rt+' ★ · '+r.rc+' ratings':'none')+'<br>Min order '+r.mo+' SAR · Delivery fee '+r.fee+' SAR<br>Area: '+esc(r.ar)+'<br><small style="color:var(--muted)">HungerStation, 8 Dec 2026 · delivery-listed only · no AOV / price level</small><br><a href="https://www.google.com/maps/search/?api=1&query='+r.lat+','+r.lon+'" target="_blank" rel="noopener">Open in Google Maps</a>').addTo(rl);pts.push([r.lat,r.lon])});
+ if(fit&&pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:13})}
+let IDX=null,loaded={},curF=null,busy=false;
+function loadIdx(){return IDX?Promise.resolve(IDX):fetch('r_index.json').then(r=>r.json()).then(j=>{IDX=j;return j})}
+function nearest(){const c=map.getCenter();let b=null,bd=1e9;IDX.forEach(x=>{const d=map.distance(c,[x.lat,x.lon])/1000;if(d<bd){bd=d;b=x}});return bd<45?b:null}
+function cats(){const c=document.getElementById('restCat'),cnt={},keep=c.value;REST.forEach(r=>r.t.forEach(t=>cnt[t]=(cnt[t]||0)+1));c.innerHTML='<option value="">All categories ('+REST.length.toLocaleString()+')</option>'+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(t=>'<option value="'+esc(t)+'">'+esc(t)+' ('+cnt[t].toLocaleString()+')</option>').join('');if(cnt[keep])c.value=keep}
+function show(fit){if(!on()||busy)return;busy=true;loadIdx().then(()=>{const x=nearest();if(!x){busy=false;if(curF){curF=null;REST=null;rl.clearLayers()}return}
+ const go=()=>{busy=false;if(curF===x.f&&!fit)return;REST=loaded[x.f];if(curF!==x.f){curF=x.f;cats()}draw(false)};
+ if(loaded[x.f])go();else fetch(x.f).then(r=>r.json()).then(j=>{loaded[x.f]=j;go()}).catch(()=>{busy=false})}).catch(()=>{busy=false;document.getElementById('tRest').checked=false})}
+document.getElementById('tRest').onchange=()=>{const o=on();document.getElementById('restOpt').hidden=!o;document.getElementById('restCat').hidden=!o;if(!o){rl.clearLayers();curF=null;return}show(true)};
+map.on('moveend',()=>show(false));
+document.getElementById('tRestA').onchange=()=>draw(false);document.getElementById('restCat').onchange=()=>draw(false);})();
+(function(){const lg=document.querySelector('.legend'),mb=document.querySelector('.mapbox');if(!lg||!mb)return;lg.classList.add('shut');const b=document.createElement('button');b.id='legbtn';b.type='button';b.textContent='Legend';b.setAttribute('aria-expanded','false');b.onclick=()=>{const s=lg.classList.toggle('shut');b.textContent=s?'Legend':'Hide legend';b.setAttribute('aria-expanded',String(!s));lg.style.bottom='46px';};mb.appendChild(b)})();
+</script>
+<script>(function(){let LM=null,lg=L.layerGroup(),rend=L.canvas({padding:.4});
+const COL={hospital:'#d32f2f',univ:'#1565c0',school:'#f9a825',park:'#2e7d32',other:'#7b1fa2'},NAME={hospital:'Hospital',univ:'University / college',school:'School',park:'Park / garden',other:'Landmark'},R={hospital:7,univ:7,school:4,park:5,other:7};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const on=()=>document.getElementById('tLm').checked,act=t=>document.querySelector('.lmT[data-t="'+t+'"]').checked;
+function draw(){lg.clearLayers();if(!on()||!LM)return;const b=map.getBounds().pad(.1),z=map.getZoom();
+ for(const t in LM){if(!act(t))continue;if(t==='school'&&z<11)continue;let n=0;for(const p of LM[t]){if(!b.contains([p[0],p[1]]))continue;if(++n>3500)break;
+  L.circleMarker([p[0],p[1]],{renderer:rend,radius:R[t],color:'#fff',weight:1,fillColor:COL[t],fillOpacity:.95})
+   .bindTooltip(()=>esc(p[2]||p[3]||NAME[t])).bindPopup(()=>'<b>'+esc(p[2]||p[3]||NAME[t])+'</b>'+(p[3]&&p[2]?'<br>'+esc(p[3]):'')+'<br><small>'+NAME[t]+' · OpenStreetMap</small><br><a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+p[0]+','+p[1]+'">Open in Google Maps ↗</a>').addTo(lg)}}}
+function load(){if(LM)return Promise.resolve();return fetch('lm.json').then(r=>r.json()).then(j=>{LM=j}).catch(()=>{document.getElementById('lmOpt').insertAdjacentHTML('beforeend','<small style="grid-column:1/-1;color:var(--gap)">Could not load landmarks.</small>')})}
+document.getElementById('tLm').onchange=async e=>{const o=document.getElementById('lmOpt');o.style.display=e.target.checked?'grid':'none';o.hidden=!e.target.checked;if(e.target.checked){await load();lg.addTo(map);draw()}else lg.remove()};
+document.querySelectorAll('.lmT').forEach(x=>x.onchange=draw);map.on('moveend',draw);
+const st=document.createElement('style');st.textContent='.lmd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}';document.head.appendChild(st);})();
+
+(function(){
+/* street-map links + new-city suggestions */
+const ctl=L.control({position:'topleft'});
+ctl.onAdd=()=>{const d=L.DomUtil.create('div','');d.id='stl';d.innerHTML='<a id="stO" target="_blank" rel="noopener">Street map ↗</a><a id="stG" target="_blank" rel="noopener">Google Maps ↗</a>';L.DomEvent.disableClickPropagation(d);return d};ctl.addTo(map);
+const up=()=>{const c=map.getCenter(),z=map.getZoom();document.getElementById('stO').href='https://www.openstreetmap.org/#map='+z+'/'+c.lat.toFixed(5)+'/'+c.lng.toFixed(5);document.getElementById('stG').href='https://www.google.com/maps/@'+c.lat.toFixed(5)+','+c.lng.toFixed(5)+','+z+'z'};
+map.on('moveend',up);up();
+const st=document.createElement('style');st.textContent='#stl{display:flex;flex-direction:column;gap:4px;margin-top:6px}#stl a{background:#fff;color:#0b6b5b;font:600 12px/1 system-ui,sans-serif;padding:8px 10px;border-radius:10px;box-shadow:0 4px 14px rgba(8,47,41,.2);text-decoration:none;white-space:nowrap}#stl a:hover{background:#e8f3f0}#ncBox .nc{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line,#dfe6e4);border-radius:12px;margin-bottom:6px;cursor:pointer;background:#fff}#ncBox .nc:hover{border-color:#e2661f}#ncBox .nc b{font-size:14px}#ncBox .nc small{display:block;color:var(--muted,#667);font-size:12px;margin-top:2px}#ncBox .nr{flex:none;width:24px;height:24px;border-radius:50%;background:#e2661f;color:#fff;font:700 12px/24px system-ui;text-align:center}#ncAll{margin:2px 0 6px;padding:8px 12px;border-radius:10px;border:1px solid #0b6b5b;background:#fff;color:#0b6b5b;font-weight:600;cursor:pointer}#ncAll.on{background:#0b6b5b;color:#fff}';document.head.appendChild(st);
+const anchor=document.getElementById('pbox');const box=document.createElement('div');box.id='ncBox';
+box.innerHTML='<p class="lbl">New cities · no PFC branch yet</p><p class="note">Ranked by delivery restaurants on HungerStation. Each city shows its best opening spot by restaurant demand (a proxy for ordering, not PFC sales). Click a city to open its spots.</p><button id="ncAll" type="button">Show all new-city spots on the map</button><div id="ncList"></div>';
+anchor.parentNode.insertBefore(box,anchor);
+const nc=L.layerGroup();let NC=[],all=false;
+function build(X){
+ NC=Object.keys(X).filter(c=>I[c]&&I[c].branch===false&&X[c].length).map(c=>{const h=(I[c].hs||[])[0]||{};return {c,top:X[c][0],all:X[c],r:h.restaurants||0,a:h.asian||0,p:(I[c].pop||[{}])[0].n||0}}).sort((a,b)=>b.r-a.r);
+ const list=document.getElementById('ncList');list.innerHTML='';
+ NC.forEach((o,i)=>{const e=document.createElement('div');e.className='nc';e.tabIndex=0;
+  e.innerHTML='<span class="nr">'+(i+1)+'</span><div><b>'+o.c+'</b><small>'+o.r.toLocaleString()+' delivery restaurants ('+o.a+' Asian) · pop. '+(o.p/1000).toFixed(0)+'k'+(o.top.mall?' · best spot near '+o.top.mall:'')+'</small></div>';
+  e.onclick=async()=>{await setCity(o.c,false);setMode(2);map.setView([o.top.lat,o.top.lon],12)};
+  e.onkeydown=ev=>{if(ev.key==='Enter')e.onclick()};list.appendChild(e)});
+ nc.clearLayers();NC.forEach(o=>o.all.slice(0,3).forEach((p,k)=>{L.circle([p.lat,p.lon],{radius:5000,color:'#e2661f',weight:1,fillColor:'#e2661f',fillOpacity:.1}).addTo(nc);
+  L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:'<div class="num" style="box-shadow:0 0 0 2px #fff">'+(k+1)+'</div>',iconSize:[24,24],iconAnchor:[12,12]})}).bindTooltip(o.c+' · spot '+(k+1)+' · demand '+p.idx+'/100'+(p.mall?' · near '+p.mall:'')).addTo(nc)}));
+}
+document.getElementById('ncAll').onclick=function(){all=!all;this.classList.toggle('on',all);this.textContent=all?'Hide new-city spots':'Show all new-city spots on the map';if(all){nc.addTo(map);const b=L.latLngBounds([]);NC.forEach(o=>o.all.slice(0,3).forEach(p=>b.extend([p.lat,p.lon])));if(b.isValid())map.fitBounds(b.pad(.15))}else map.removeLayer(nc)};
+fetch('x2.json').then(r=>r.json()).then(build).catch(()=>{});
+})();
+</script>
+
+
+<script>
+/* Hosted version: street basemap + live OpenStreetMap places (needs a normal website, not the artifact viewer) */
+(function(){
+map.createPane('lbl');map.getPane('lbl').style.zIndex=450;map.getPane('lbl').style.pointerEvents='none';
+const CARTO='https://{s}.basemaps.cartocdn.com/rastertiles/',opt={subdomains:'abcd',maxZoom:19,detectRetina:true};
+const B={
+ streets:{n:'Streets',base:L.tileLayer(CARTO+'voyager_nolabels/{z}/{x}/{y}{r}.png',opt),top:L.tileLayer(CARTO+'voyager_only_labels/{z}/{x}/{y}{r}.png',{...opt,pane:'lbl'})},
+ osm:{n:'OSM',base:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19})},
+ sat:{n:'Satellite',base:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}),top:L.tileLayer(CARTO+'dark_only_labels/{z}/{x}/{y}{r}.png',{...opt,pane:'lbl'})},
+ none:{n:'None'}};
+let cur=null;
+function setBase(k){if(cur){[B[cur].base,B[cur].top].forEach(l=>l&&map.hasLayer(l)&&map.removeLayer(l))}cur=k;if(B[k].base){B[k].base.addTo(map).bringToBack()}if(B[k].top)B[k].top.addTo(map);
+ document.querySelectorAll('#bmSel button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));try{localStorage.setItem('ksa_base',k)}catch(e){}}
+const ctl=L.control({position:'topleft'});ctl.onAdd=()=>{const d=L.DomUtil.create('div','');d.id='bmSel';d.innerHTML=Object.keys(B).map(k=>'<button type="button" data-k="'+k+'">'+B[k].n+'</button>').join('');L.DomEvent.disableClickPropagation(d);d.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)setBase(k)};return d};ctl.addTo(map);
+let k0='streets';try{k0=localStorage.getItem('ksa_base')||'streets'}catch(e){}if(!B[k0])k0='streets';setBase(k0);
+const st=document.createElement('style');st.textContent='#bmSel{display:flex;background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(8,47,41,.2);overflow:hidden;margin-top:6px}#bmSel button{border:0;background:#fff;padding:8px 11px;font:600 12px system-ui;cursor:pointer;color:#33423f}#bmSel button.on{background:#0b6b5b;color:#fff}#poiOpt label{font-size:13px}';document.head.appendChild(st);
+const at=document.createElement('div');at.style.cssText='position:absolute;left:6px;bottom:4px;z-index:500;background:rgba(255,255,255,.8);font:10px system-ui;padding:1px 5px;border-radius:4px';at.innerHTML='© OpenStreetMap contributors · © CARTO · Esri';document.querySelector('.mapbox,#map').appendChild(at);
+
+/* live places */
+const T={mosque:{q:'nwr["amenity"="place_of_worship"]["religion"="muslim"]',c:'#0b6b5b',n:'Mosque'},food:{q:'nwr["amenity"~"^(restaurant|fast_food|cafe)$"]',c:'#e2661f',n:'Restaurant / cafe'},shop:{q:'nwr["shop"~"^(supermarket|mall)$"]',c:'#c2185b',n:'Supermarket / mall'},pharm:{q:'nwr["amenity"="pharmacy"]',c:'#00897b',n:'Pharmacy'},bank:{q:'nwr["amenity"~"^(bank|atm)$"]',c:'#37474f',n:'Bank / ATM'},fuel:{q:'nwr["amenity"="fuel"]',c:'#f9a825',n:'Fuel station'}};
+const MIR=['https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const lg=L.layerGroup(),rend=L.canvas({padding:.3}),cache=new Map();let tm=null,seq=0;
+const lab=document.getElementById('tMalls').closest('label');
+const wrap=document.createElement('div');wrap.innerHTML='<label><input type="checkbox" id="tPoi"> More places · live from OpenStreetMap</label><div id="poiOpt" style="display:none;grid-template-columns:1fr 1fr;gap:2px 10px;padding:2px 8px 6px 34px">'+Object.keys(T).map((k,i)=>'<label><input type="checkbox" class="poiT" data-t="'+k+'"'+(i<2?' checked':'')+'> <i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+T[k].c+'"></i> '+T[k].n+'s</label>').join('')+'<small id="poiMsg" style="grid-column:1/-1;color:#667">Zoom in to street level (zoom 14+) to load places.</small></div>';
+lab.parentNode.insertBefore(wrap,lab.nextSibling);
+const on=()=>document.getElementById('tPoi').checked,msg=t=>{document.getElementById('poiMsg').textContent=t};
+const act=()=>[...document.querySelectorAll('.poiT')].filter(x=>x.checked).map(x=>x.dataset.t);
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function cells(){const b=map.getBounds(),s=.02,r=[];for(let la=Math.floor(b.getSouth()/s);la<=Math.floor(b.getNorth()/s);la++)for(let lo=Math.floor(b.getWest()/s);lo<=Math.floor(b.getEast()/s);lo++)r.push([la,lo]);return r}
+function draw(){lg.clearLayers();const A=act();cells().forEach(([la,lo])=>A.forEach(t=>{(cache.get(la+'|'+lo+'|'+t)||[]).forEach(p=>{L.circleMarker([p[0],p[1]],{renderer:rend,radius:t==='mosque'?5:4.5,color:'#fff',weight:1,fillColor:T[t].c,fillOpacity:.95}).bindTooltip(esc(p[2]||T[t].n)+' · '+T[t].n).addTo(lg)})}))}
+async function q(body){for(const m of MIR){try{const r=await fetch(m,{method:'POST',body:'data='+encodeURIComponent(body)});if(r.ok)return await r.json()}catch(e){}}throw 0}
+async function load(){if(!on())return;if(map.getZoom()<14){msg('Zoom in to street level (zoom 14+) to load places.');lg.clearLayers();return}
+ const cs=cells();if(cs.length>16){msg('Zoom in a bit more.');return}const my=++seq;let fail=0;
+ for(const [la,lo] of cs)for(const t of act()){const key=la+'|'+lo+'|'+t;if(cache.has(key))continue;const s=.02,bb=[la*s,lo*s,(la+1)*s,(lo+1)*s].map(x=>+x.toFixed(4)).join(',');
+  try{const j=await q('[out:json][timeout:25];('+T[t].q+'('+bb+'););out center tags 300;');cache.set(key,j.elements.map(e=>[e.lat||e.center&&e.center.lat,e.lon||e.center&&e.center.lon,(e.tags&&(e.tags['name:en']||e.tags.name))||'']).filter(p=>p[0]))}catch(e){fail++}
+  if(my!==seq)return;draw()}
+ draw();msg(fail?'Some places did not load (public OpenStreetMap server is busy). Pan or toggle to retry.':'Places from OpenStreetMap. Coverage varies by area.')}
+document.getElementById('tPoi').onchange=e=>{document.getElementById('poiOpt').style.display=e.target.checked?'grid':'none';if(e.target.checked){lg.addTo(map);load()}else map.removeLayer(lg)};
+document.querySelectorAll('.poiT').forEach(x=>x.onchange=()=>{draw();load()});
+map.on('moveend',()=>{if(!on())return;clearTimeout(tm);tm=setTimeout(()=>{draw();load()},700)});
+})();
+</script>
+</body></html>
