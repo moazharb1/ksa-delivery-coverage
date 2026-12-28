@@ -816,6 +816,27 @@ tr.click:hover td{background:var(--accent-soft)}
 .rail::-webkit-scrollbar{width:8px}.rail::-webkit-scrollbar-thumb{background:#c5d3ce;border-radius:8px}
 @media (max-width:820px){.topbar .vsw{margin-left:0;min-width:100%}.wrap{grid-template-columns:1fr}}
 </style>
+
+<style id="ui3">
+.toggles{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.toggles>label{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s}
+.toggles>label:hover{border-color:#9fc4bb;background:#f6fbf9}
+.toggles>label:has(input:checked){background:#eef7f4;border-color:#9fc4bb}
+.toggles>label>input[type=checkbox]{appearance:none;-webkit-appearance:none;width:36px;height:21px;border-radius:21px;background:#c9d6d1;position:relative;margin:0;flex:none;cursor:pointer;transition:background .2s}
+.toggles>label>input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.toggles>label>input[type=checkbox]:checked{background:var(--accent)}
+.toggles>label>input[type=checkbox]:checked::after{transform:translateX(15px)}
+#lmOpt,#restOpt,#restCat,#distCtl{margin:0 4px 6px;padding:8px 10px;border-radius:12px;background:#f6faf8}
+.rail>div{border-radius:16px}
+.rail{gap:14px}
+.chips .chip{padding:7px 13px;font-weight:600;transition:all .15s}
+.chips .chip[aria-pressed=true]{box-shadow:0 3px 10px rgba(11,107,91,.25)}
+.lbl{letter-spacing:.06em}
+#showPk{padding:11px 14px;font-size:14px;border-radius:12px;box-shadow:0 6px 16px rgba(226,102,31,.3);transition:transform .12s}
+#showPk:hover{transform:translateY(-1px)}
+.topbar{box-shadow:0 2px 14px rgba(8,47,41,.25)}
+.mapbox .hint{font-weight:600}
+</style>
 <div class="wrap">
 <header class="topbar"><b class="tt">KSA Delivery Coverage<small style="font-weight:400;opacity:.75;font-size:12px;margin-left:4px">Premium Food Company</small></b></header>
 <aside class="rail">
@@ -849,9 +870,9 @@ tr.click:hover td{background:var(--accent-soft)}
   <div class="chips" id="chips"></div>
   <div class="toggles">
    <label><input type="checkbox" id="tNames" checked> District names</label>
-   <label><input type="checkbox" id="tShade" checked> Coverage shading</label>
+   <label><input type="checkbox" id="tShade"> Coverage shading</label>
    <label><input type="checkbox" id="tInc"> Shade by income tier</label>
-   <label><input type="checkbox" id="tMalls" checked> Malls</label>
+   <label><input type="checkbox" id="tMalls"> Malls</label>
    <label><input type="checkbox" id="tLm"> Landmarks · hospitals, schools, parks…</label>
    <div id="lmOpt" hidden style="display:none;grid-template-columns:1fr 1fr;gap:2px 10px;padding:2px 8px 6px 34px;font-size:13px">
     <label><input type="checkbox" class="lmT" data-t="hospital" checked> <i class="lmd" style="background:#d32f2f"></i>Hospitals</label>
@@ -903,7 +924,7 @@ tr.click:hover td{background:var(--accent-soft)}
   <div><span class="sw" style="background:var(--part)"></span>Partly covered</div>
   <div><span class="sw" style="background:var(--gap)"></span>Not covered</div>
   <div><span class="sw" style="background:var(--pick)"></span>Suggested / test spot</div>
-  <div id="mallLeg"><span class="sw" style="background:#e08a00;border-radius:3px"></span>Mall</div>
+  <div id="mallLeg" hidden><span class="sw" style="background:#e08a00;border-radius:3px"></span>Mall</div>
   <div id="incLeg" hidden style="flex-direction:column;align-items:flex-start;gap:3px;border-top:1px solid var(--line);padding-top:4px"></div>
  </div>
 </div>
@@ -918,8 +939,8 @@ const CITIES=Object.keys(I);
 const fmtN=n=>n==null?'–':n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?Math.round(n/1e3)+'k':String(n);
 const popOf=cn=>(I[cn].pop||[]).reduce((a,p)=>a+p.n,0)||null;
 const hsOf=cn=>{const h=I[cn].hs||[];if(!h.length)return null;const as=h.map(x=>x.asian).filter(x=>x!=null);return{r:h.reduce((s,x)=>s+(x.restaurants||0),0),a:as.length?as.reduce((s,x)=>s+x,0):null}};
-let INC=null,showInc=false,MALLS=[],showMalls=true;const PUR=['#e9e2f2','#b9a3d6','#7e57b0','#3d1a6e'],TIERN=['Value','Middle','Upper-middle','Premium'];
-let VER=1,MODE=1,X2={};const PKS=()=>MODE===2?(X2[city]||[]):C().picks;let mSort='pop', showDist=false, fromLoc=null, distN='all', distLab='both', showNames=true, city='Riyadh', sel=new Set(['Baytoti']), showShade=true, showPicks=false, testLL=null, pickedD=null;
+let INC=null,showInc=false,MALLS=[],showMalls=false;const PUR=['#e9e2f2','#b9a3d6','#7e57b0','#3d1a6e'],TIERN=['Value','Middle','Upper-middle','Premium'];
+let VER=1,MODE=1,X2={};const PKS=()=>MODE===2?(X2[city]||[]):C().picks;let mSort='pop', showDist=false, fromLoc=null, distN='all', distLab='both', showNames=true, city='Riyadh', sel=new Set(), showShade=false, showPicks=false, testLL=null, pickedD=null;
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const canvas=L.canvas({padding:0.3,tolerance:3});
 const map=L.map('map',{preferCanvas:true,renderer:canvas,zoomControl:true,attributionControl:false,minZoom:5}).setView([24,45],6);
@@ -964,7 +985,7 @@ async function loadCity(cn){
 }
 const labels=L.layerGroup().addTo(map), circ=L.layerGroup().addTo(map), pins=L.layerGroup().addTo(map), pk=L.layerGroup(), tst=L.layerGroup().addTo(map), distL=L.layerGroup().addTo(map);
 function drawLabels(){
- labels.clearLayers();const z=map.getZoom();if(!showNames||z<11)return;const b=map.getBounds().pad(0.1);
+ labels.clearLayers();const z=map.getZoom();if(!showNames||z<10)return;const b=map.getBounds().pad(0.1);
  for(const cn of Object.keys(D.cities))for(const d of D.cities[cn].districts){
   if(!b.contains(d.c))continue;if(z<12&&d.km2<3)continue;
   L.tooltip({permanent:true,direction:'center',className:'dlab',interactive:false}).setLatLng(d.c)
