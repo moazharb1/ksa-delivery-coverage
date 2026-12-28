@@ -940,7 +940,7 @@ const fmtN=n=>n==null?'–':n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?Math.r
 const popOf=cn=>(I[cn].pop||[]).reduce((a,p)=>a+p.n,0)||null;
 const hsOf=cn=>{const h=I[cn].hs||[];if(!h.length)return null;const as=h.map(x=>x.asian).filter(x=>x!=null);return{r:h.reduce((s,x)=>s+(x.restaurants||0),0),a:as.length?as.reduce((s,x)=>s+x,0):null}};
 let INC=null,showInc=false,MALLS=[],showMalls=false;const PUR=['#e9e2f2','#b9a3d6','#7e57b0','#3d1a6e'],TIERN=['Value','Middle','Upper-middle','Premium'];
-let VER=1,MODE=1,X2={};const PKS=()=>MODE===2?(X2[city]||[]):C().picks;let mSort='pop', showDist=false, fromLoc=null, distN='all', distLab='both', showNames=true, city='Riyadh', sel=new Set(), showShade=false, showPicks=false, testLL=null, pickedD=null;
+let VER=1,MODE=1,X2={};const PKS=()=>MODE===2?(X2[city]||[]):C().picks;let mSort='pop', showDist=false, fromLoc=null, distN='all', distLab='both', showNames=true, city='Jeddah', sel=new Set(), showShade=false, showPicks=false, testLL=null, pickedD=null;
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const canvas=L.canvas({padding:0.3,tolerance:3});
 const map=L.map('map',{preferCanvas:true,renderer:canvas,zoomControl:true,attributionControl:false,minZoom:5}).setView([24,45],6);
@@ -1233,7 +1233,7 @@ function setMode(m){MODE=m;document.getElementById('pm1').classList.toggle('on',
 document.getElementById('pm1').onclick=()=>setMode(1);document.getElementById('pm2').onclick=()=>setMode(2);
 (function(){const n=document.querySelector('#pbox .note');n.dataset.v1=n.textContent})();
 document.getElementById('tPicks').onchange=e=>{showPicks=e.target.checked;showPicks&&city!=='ALL'?pk.addTo(map):pk.remove()};
-setCity('Riyadh');drawLabels();
+setCity('Jeddah');drawLabels();
 fetch('malls.json').then(r=>r.json()).then(j=>{MALLS=j;drawMalls()}).catch(()=>{});
 fetch('inc.json').then(r=>r.json()).then(j=>{INC=j;for(const k in _ic)delete _ic[k];restyleD();if(pickedD)showDistrict(pickedD)}).catch(()=>{});
 const restyle=()=>{restyleD();drawBranches();drawDist();drawPicks()};
