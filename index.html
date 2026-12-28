@@ -993,7 +993,7 @@ function drawLabels(){
  for(const cn of Object.keys(D.cities))for(const d of D.cities[cn].districts){
   if(!b.contains(d.c))continue;if(z<12&&d.km2<3)continue;
   L.tooltip({permanent:true,direction:'center',className:'dlab',interactive:false}).setLatLng(d.c)
-   .setContent(z>=13?`${d.en}<br><span>${d.ar}</span>`:d.en).addTo(labels)}
+   .setContent(window.LANG==='ar'?(d.ar||d.en):z>=13?`${d.en}<br><span>${d.ar}</span>`:d.en).addTo(labels)}
 }
 map.on('zoomend moveend',drawLabels);
 map.on('zoomend',()=>{if(city!=='ALL'||map.getZoom()<10)return;const c=map.getCenter();
@@ -1358,6 +1358,119 @@ function renderSA(){
 chips=function(){_ch();renderSA()};
 const _lb=document.getElementById('chips');
 const st=document.createElement('style');st.textContent='#saBox{display:flex;flex-direction:column;gap:8px;margin-top:10px}#saBox .sa{border:1.5px solid var(--accent-soft,#cfe6e0);background:#f6fbf9;border-radius:14px;padding:10px 12px}#saBox .sat{display:flex;align-items:center;gap:7px;font-size:13px;margin-bottom:7px}#saBox .sat i{width:10px;height:10px;border-radius:50%}#saBox .sat span{margin-left:auto;color:var(--muted);font-size:12px}#saBox .sab{display:grid;grid-template-columns:1fr 1fr;gap:6px}#saBox .sab button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 6px;font:600 12.5px system-ui;cursor:pointer;color:#33423f;transition:all .15s}#saBox .sab button small{opacity:.7;margin-left:3px}#saBox .sab button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(11,107,91,.25)}#saBox p{margin:7px 0 0;font-size:11.5px;color:var(--muted);line-height:1.35}';document.head.appendChild(st);
+})();
+</script>
+<script>
+(function(){
+/* EN / AR language switch: translates the page text in place, flips layout for Arabic */
+const DICT={
+'KSA Delivery Coverage':'تغطية التوصيل في السعودية','Premium Food Company':'الشركة المميزة للأغذية',
+'5 km delivery radius':'نطاق التوصيل 5 كم','Saudi cities':'مدينة سعودية','population and HungerStation market data':'بيانات السكان وسوق هنقرستيشن',
+'Search city':'ابحث عن مدينة','Search city · ابحث عن مدينة (e.g. Hail, حائل, Sakaka)':'ابحث عن مدينة (مثال: حائل، سكاكا)','No city found':'لا توجد مدينة بهذا الاسم',
+'City info · income, restaurants':'معلومات المدينة · الدخل والمطاعم',
+'Brands · pick one or more':'العلامات التجارية · اختر واحدة أو أكثر','Select all':'تحديد الكل',
+'District names':'أسماء الأحياء','Coverage shading':'تظليل التغطية','Shade by income tier':'تظليل حسب شريحة الدخل','Malls':'المولات',
+'Landmarks · hospitals, schools, parks…':'معالم · مستشفيات، مدارس، حدائق…','Hospitals':'المستشفيات','Universities & colleges':'الجامعات والكليات','Schools':'المدارس','Parks & gardens':'الحدائق والمتنزهات','Airports, stadiums, attractions':'المطارات والملاعب والمعالم السياحية',
+'Restaurants · top 15 cities (HungerStation)':'المطاعم · أكبر 15 مدينة (هنقرستيشن)','Asian only':'الآسيوية فقط','Cuisine':'المطبخ','All categories':'كل التصنيفات',
+'Distances between branches':'المسافات بين الفروع','Suggested new spots':'مواقع جديدة مقترحة','Suggested spots':'مواقع مقترحة',
+'Connect each branch to':'اربط كل فرع بـ','All branches':'كل الفروع','2 nearest':'أقرب فرعين','Nearest only':'الأقرب فقط','Line labels':'نصوص الخطوط','Km + driving time':'كم + وقت القيادة','Straight km':'كم بخط مستقيم','Driving km':'كم بالسيارة','Driving time':'وقت القيادة',
+'Residential districts reached':'الأحياء السكنية التي تصلها الخدمة','Covered ≥80%':'مغطى ≥80%','Partly 20–80%':'جزئي 20–80%','Not covered':'غير مغطى','Partly covered':'مغطى جزئياً','Suggested / test spot':'موقع مقترح / تجريبي',
+'Coverage by brand':'التغطية حسب العلامة','Coverage gaps':'فجوات التغطية','Restaurant demand':'طلب المطاعم','Show suggested spots on the map':'اعرض المواقع المقترحة على الخريطة',
+'Where to open next · restaurant demand':'أين نفتح بعد ذلك · طلب المطاعم','Where to open next · coverage gaps':'أين نفتح بعد ذلك · فجوات التغطية',
+'Ranked by uncovered residential area inside a new 5 km circle (all brands combined). Industrial zones, airports and far outskirts are excluded. Area is a proxy, not population, so check each spot against your order and demand data.':'الترتيب حسب المساحة السكنية غير المغطاة داخل دائرة جديدة بنصف قطر 5 كم (كل العلامات معاً). تم استبعاد المناطق الصناعية والمطارات والأطراف البعيدة. المساحة مؤشر تقريبي وليست عدد السكان، لذا قارن كل موقع ببيانات طلباتك.',
+'Opportunity = 65% delivery demand (HungerStation rating counts within 2 km) + 35% area income tier (from home prices). Real AOV is not available for these cities, so income tier stands in for spend level. Best fit compares nearby cuisines: Baytoti where Saudi/Arabic demand is proven, Maki House where Japanese is thin, WOK where other Asian is thin. Spots are at least 4 km from any PFC branch and 5 km apart. Check rent and the exact site before deciding.':'الفرصة = 65% طلب التوصيل (عدد تقييمات هنقرستيشن ضمن 2 كم) + 35% شريحة دخل المنطقة (من أسعار المنازل). متوسط قيمة الطلب الفعلي غير متوفر لهذه المدن، لذا تُستخدم شريحة الدخل كمؤشر للإنفاق. أفضل ملاءمة تقارن المطابخ القريبة: بيتوتي حيث الطلب السعودي/العربي مثبت، ماكي هاوس حيث المطبخ الياباني قليل، ووك حيث المطبخ الآسيوي الآخر قليل. المواقع تبعد 4 كم على الأقل عن أي فرع و5 كم عن بعضها. راجع الإيجار والموقع الدقيق قبل القرار.',
+'Tap a district for details':'اضغط على حي لعرض التفاصيل','Zoom into a city or pick it from the list to see its districts':'قرّب على مدينة أو اخترها من القائمة لعرض أحيائها',
+'Legend':'دليل الرموز','Hide legend':'إخفاء الدليل','Map of districts with branch delivery circles':'خريطة الأحياء مع دوائر توصيل الفروع',
+'Show:':'العرض:','All locations':'كل المواقع','Stand-alone only':'المستقل فقط','Stand-alone = spots with':'المستقل = مواقع فيها','but no':'بدون',
+'Satellite':'قمر صناعي','OSM':'خريطة الشوارع','Street map':'خريطة الشوارع',
+'Not in':'غير موجود في','not in':'غير موجود في','Open in Google Maps':'افتح في خرائط قوقل','Route ↗':'المسار ↗','Test a new branch here':'جرّب فرعاً جديداً هنا','Clear test':'مسح التجربة','Back to nearest-branch view':'العودة لعرض أقرب فرع',
+'District':'الحي','Test branch':'فرع تجريبي','Distances from':'المسافات من','Between':'بين','Est. time':'الوقت التقديري','Est. drive':'المسافة بالسيارة','To branch':'إلى الفرع','Nearest branch':'أقرب فرع',
+'outskirts / non-residential':'أطراف / غير سكني','Distance from the middle of the district, in a straight line.':'المسافة من وسط الحي بخط مستقيم.',
+'Avg household income:':'متوسط دخل الأسرة:','Avg household income, SAR/month':'متوسط دخل الأسرة، ريال/شهر','Income tier: no housing-sales data for this district':'شريحة الدخل: لا توجد بيانات مبيعات عقارية لهذا الحي','Income tier:':'شريحة الدخل:','Home-price tier:':'شريحة أسعار المنازل:','home price':'سعر المنزل',
+'of the national average':'من المتوسط الوطني','of national':'من الوطني','region':'منطقة',
+
+'Tier = typical home price per m² (Ministry of Justice sales) compared with other districts in the same city. It is a wealth proxy, not salary. Grey = no data':'الشريحة = سعر المنزل المعتاد للمتر المربع (مبيعات وزارة العدل) مقارنة بباقي أحياء المدينة. هو مؤشر للثراء وليس الراتب. الرمادي = لا توجد بيانات',
+'Income: GASTAT household survey':'الدخل: مسح الأسر للهيئة العامة للإحصاء',
+'(governorate)':'(المحافظة)','HS restaurants in city':'مطاعم هنقرستيشن في المدينة','HS Asian':'مطاعم آسيوية في هنقرستيشن','ppl':'نسمة','brands':'علامة','Asian · count pending':'آسيوية · العدد قيد المراجعة',
+'Japanese & sushi':'ياباني وسوشي','Chinese & wok':'صيني ووك','Korean':'كوري','Thai':'تايلندي','Indonesian & SE Asian':'إندونيسي وجنوب شرق آسيا','Japanese':'ياباني','Saudi/Arabic':'سعودي/عربي',
+'(a place can fall in more than one)':'(قد يقع المطعم في أكثر من تصنيف)','Indian & Pakistani (not in Asian total):':'هندي وباكستاني (غير مشمول في إجمالي الآسيوي):','Estimated from a 1 am read scaled to the afternoon total.':'تقدير من قراءة الساعة 1 صباحاً مُعايَرة على إجمالي فترة العصر.',
+'no district map for this city, shown as a point':'لا توجد خريطة أحياء لهذه المدينة، تظهر كنقطة','not found on HungerStation':'غير موجودة في هنقرستيشن','districts':'حي','with district maps':'بخرائط أحياء','on HungerStation':'في هنقرستيشن','people in total':'نسمة في المجموع','cities':'مدينة',
+'HS = restaurant branches physically located in the city, each counted once, from a full read of HungerStation on':'هنقرستيشن (HS) = فروع المطاعم الموجودة فعلياً في المدينة، كل فرع يُحسب مرة واحدة، من قراءة كاملة لهنقرستيشن بتاريخ',
+'Asian = East & Southeast Asian (Chinese, Japanese, Korean, Thai, Indonesian, pan-Asian).':'آسيوي = شرق وجنوب شرق آسيا (صيني، ياباني، كوري، تايلندي، إندونيسي، آسيوي عام).',
+'tap a column to sort, a row to open':'اضغط على عمود للترتيب وعلى صف للفتح','tap to view one':'اضغط لعرض واحدة','Your branches':'فروعك','HS rest.':'مطاعم HS','HS Asian ':'آسيوية HS','Income SAR/mo':'الدخل ريال/شهر',
+'Opportunity':'الفرصة','near':'بالقرب من','Best fit:':'الأنسب:','Demand':'الطلب','delivery restaurants within 2 km':'مطعم توصيل ضمن 2 كم','Area income:':'دخل المنطقة:','no data':'لا توجد بيانات','km from nearest PFC branch':'كم من أقرب فرع للشركة','no PFC branch in this city':'لا يوجد فرع للشركة في هذه المدينة',
+'Reaches':'يغطي','uncovered districts:':'حياً غير مغطى:',
+'Zoom in to read every label, or hover a line.':'قرّب لقراءة كل النصوص أو مرّر المؤشر على الخط.','Tap any branch pin':'اضغط على أي دبوس فرع','(or a row in the Branches table)':'(أو صفاً في جدول الفروع)','to focus on one branch.':'للتركيز على فرع واحد.',
+'Lines join every pair of selected branches in the city.':'الخطوط تربط كل زوج من الفروع المحددة في المدينة.','Lines join each branch to its 2 nearest branches.':'الخطوط تربط كل فرع بأقرب فرعين له.','Lines join each branch to its nearest branch.':'الخطوط تربط كل فرع بأقرب فرع له.',
+'shortest first':'الأقصر أولاً','pairs':'زوج','All ':'كل ',
+'Est. time = straight × 1.3 road factor at typical city speeds, normal traffic. Route opens the real road route and live time in Google Maps.':'الوقت التقديري = المسافة المستقيمة × 1.3 (معامل الطرق) بسرعات المدينة المعتادة وحركة مرور عادية. زر المسار يفتح الطريق الفعلي والوقت المباشر في خرائط قوقل.',
+'Straight = exact distance between your pins. Est. drive = straight × 1.3, the usual road detour in Saudi cities. Est. time assumes normal traffic; peak hours can take 1.5× longer. Tap':'المستقيم = المسافة الدقيقة بين دبابيسك. المسافة بالسيارة = المستقيم × 1.3 وهو الالتفاف المعتاد في المدن السعودية. الوقت التقديري بحركة مرور عادية وقد يزيد 1.5 مرة في أوقات الذروة. اضغط',
+'for the real road route and live arrival time in Google Maps.':'للمسار الفعلي ووقت الوصول المباشر في خرائط قوقل.',
+'No other selected branch in':'لا يوجد فرع محدد آخر في',
+'Adds':'يضيف','districts that are under 50% covered today, out of':'أحياء مغطاة أقل من 50% حالياً، من أصل','within 5 km.':'ضمن 5 كم.','Area already covered.':'المنطقة مغطاة بالفعل.',
+'Inside the 5 km circle of':'داخل دائرة 5 كم لفرع','Nearest':'أقرب','branch:':'فرع:','Select a brand to see coverage':'اختر علامة لعرض التغطية','Location: Wikidata':'الموقع: ويكيداتا','Location: OpenStreetMap':'الموقع: أوبن ستريت ماب','Location: Overture Maps (open data)':'الموقع: خرائط Overture (بيانات مفتوحة)','Location: your branch pin':'الموقع: دبوس فرعك','Approximate: located by the prayer room inside the mall (Wikidata)':'تقريبي: حسب موقع المصلى داخل المول (ويكيداتا)',
+'Category:':'التصنيف:','not tagged':'بدون تصنيف','Rating:':'التقييم:','ratings':'تقييم','none':'لا يوجد','Min order':'الحد الأدنى للطلب','Delivery fee':'رسوم التوصيل','Area:':'المنطقة:','HungerStation, 8 Dec 2026 · delivery-listed only · no AOV / price level':'هنقرستيشن، 8 ديسمبر 2026 · المطاعم المدرجة للتوصيل فقط · بدون متوسط قيمة الطلب / مستوى السعر',
+'Could not load landmarks.':'تعذر تحميل المعالم.','Open in Google Maps ↗':'افتح في خرائط قوقل ↗',
+'Could not load':'تعذر تحميل','Check your connection and pick it again.':'تحقق من اتصالك واخترها مرة أخرى.',
+'Live places':'أماكن مباشرة','Mosques':'المساجد','Restaurants':'المطاعم','Shops':'المحلات','Pharmacies':'الصيدليات','Banks':'البنوك','Fuel':'محطات الوقود','Mosque':'مسجد','Pharmacy':'صيدلية','Bank':'بنك',
+'SAR/month':'ريال/شهر','SAR/m²':'ريال/م²','SAR':'ريال','km²':'كم²','km drive':'كم بالسيارة','km':'كم','covered':'مغطى','inside 5 km':'ضمن 5 كم',
+'/10k ppl':'/10 آلاف نسمة','locations':'موقع','location':'موقع'
+};
+const EXACT={'Mall':'مول','Value':'اقتصادية','Middle':'متوسطة','Upper-middle':'فوق المتوسطة','Premium':'مرتفعة','Asian':'آسيوي','None':'بدون','Clear':'مسح','Close':'إغلاق','Covered':'مغطى','City':'المدينة','People':'السكان','Brand':'العلامة','Distance':'المسافة','Straight':'مستقيم','Name':'الاسم','Route':'المسار','All':'الكل','Hospital':'مستشفى','University / college':'جامعة / كلية','School':'مدرسة','Park / garden':'حديقة / متنزه','Landmark':'معلم','people':'نسمة','Between':'بين','District':'الحي'};
+const BRANDS=['Asian Hub','Indo Makan','Maki House','Podomoro','Baytoti','Mahra','Zoud','WOK','RR'];
+const RULES=[
+ [/(\d+) h (\d+) min/g,'$1 س $2 د'],[/(\d+) min\b/g,'$1 د'],[/\b(\d+)% covered/g,'$1% مغطى'],
+ [/(\d+) Asian\b(?! Hub)/g,'$1 آسيوي'],[/Opportunity (\d+)\/100/g,'الفرصة $1/100'],[/Demand (\d+)\/100/g,'الطلب $1/100']
+];
+const keys=Object.keys(DICT).sort((a,b)=>b.length-a.length);
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
+const RE=new RegExp(keys.map(k=>(/^\w/.test(k)?'\\b':'')+esc(k)+(/\w$/.test(k)?'\\b':'')).join('|'),'g');
+/* city + district names */
+const I0=(typeof I!=='undefined')?I:{};
+const NM={};
+function addName(en,ar){if(!en||!ar||en.length<3||NM[en])return;NM[en]=String(ar).split('/').map(x=>x.trim()).filter(Boolean).join(' / ')}
+Object.keys(I0).forEach(c=>addName(c,I0[c].ar));
+let nmRE=null,nmCount=-1;
+function buildNm(){try{for(const c in D.cities)D.cities[c].districts.forEach(d=>addName(d.en,d.ar))}catch(e){}
+ const ks=Object.keys(NM);if(ks.length===nmCount)return;nmCount=ks.length;ks.sort((a,b)=>b.length-a.length);
+ nmRE=new RegExp('(?<![A-Za-z])(?:'+ks.map(esc).join('|')+')(?![A-Za-z])','g')}
+function tr(s){const ex=EXACT[s.trim()];if(ex)return s.replace(s.trim(),ex);let t=s;RULES.forEach(r=>{t=t.replace(r[0],r[1])});t=t.replace(RE,m=>DICT[m]||m);const keep=[];BRANDS.forEach(b=>{t=t.split(b).join('\u0001'+(keep.push(b)-1)+'\u0002')});buildNm();if(nmRE)t=t.replace(nmRE,m=>NM[m]||m);return t.replace(/\u0001(\d+)\u0002/g,(m,i)=>keep[+i])}
+let LANG='en';try{LANG=localStorage.getItem('ksa_lang')||'en'}catch(e){}
+window.LANG=LANG;
+const store=new WeakMap();
+function skip(n){const p=n.parentElement;return !p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)||p.closest('#cres,.lng,.leaflet-tile-pane')}
+function node(n){const v=n.nodeValue;if(!v||!v.trim()||skip(n))return;const st=store.get(n);
+ if(LANG==='ar'){if(st&&st.ar===v)return;const t=tr(v);if(t!==v){store.set(n,{en:v,ar:t});n.nodeValue=t}}
+ else if(st&&st.ar===v){n.nodeValue=st.en;store.delete(n)}}
+const ATTR=['placeholder','aria-label','title'];
+function attrs(el){ATTR.forEach(a=>{if(!el.hasAttribute||!el.hasAttribute(a)||el.closest&&el.closest('.lng'))return;const k='data-en-'+a,cur=el.getAttribute(a);
+ if(LANG==='ar'){if(el.getAttribute('data-ar-'+a)===cur)return;const en=cur;const t=tr(en);if(t!==en){el.setAttribute(k,en);el.setAttribute('data-ar-'+a,t);el.setAttribute(a,t)}}
+ else if(el.getAttribute(k)!==null&&el.getAttribute('data-ar-'+a)===cur){el.setAttribute(a,el.getAttribute(k));el.removeAttribute(k);el.removeAttribute('data-ar-'+a)}})}
+function walk(root){if(root.nodeType===3){node(root);return}if(root.nodeType!==1)return;attrs(root);
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())node(n);root.querySelectorAll&&root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(attrs)}
+let busy=false;
+const mo=new MutationObserver(ms=>{if(busy)return;busy=true;try{ms.forEach(m=>{if(m.type==='characterData')node(m.target);else if(m.type==='attributes')attrs(m.target);else m.addedNodes.forEach(walk)})}finally{busy=false}});
+function start(){mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR})}
+/* layout */
+const css=document.createElement('style');css.textContent=
+'.topbar{display:flex;align-items:center;gap:10px}.lng{margin-left:auto;display:flex;background:rgba(255,255,255,.16);border-radius:999px;padding:3px;gap:2px}.lng button{border:0;background:transparent;color:#fff;font:600 12.5px system-ui,Tahoma,sans-serif;padding:5px 13px;border-radius:999px;cursor:pointer;transition:all .15s}.lng button.on{background:#fff;color:var(--accent,#0b6b5b);box-shadow:0 1px 4px rgba(0,0,0,.2)}'+
+'html[data-lang=ar]{--sans:"Segoe UI",Tahoma,"Noto Sans Arabic","Geeza Pro","Arial",system-ui,sans-serif}html[data-lang=ar] body,html[data-lang=ar] button,html[data-lang=ar] input,html[data-lang=ar] select{font-family:var(--sans)}'+
+'html[data-lang=ar] .rail,html[data-lang=ar] .mapbox .hint,html[data-lang=ar] .legend,html[data-lang=ar] .leaflet-popup-content,html[data-lang=ar] .leaflet-tooltip,html[data-lang=ar] #bmSel+*{direction:rtl;text-align:right}html[data-lang=ar] .topbar .tt{direction:rtl}html[data-lang=ar] #saBox .sat span{margin-left:0;margin-right:auto}html[data-lang=ar] #saBox .sab button small{margin-left:0;margin-right:3px}html[data-lang=ar] .lmd{margin-right:0;margin-left:4px}html[data-lang=ar] .dtab th.n,html[data-lang=ar] table th.n,html[data-lang=ar] table td.n{text-align:left}html[data-lang=ar] .chip i{margin-left:6px;margin-right:0}';
+document.head.appendChild(css);
+const tb=document.querySelector('.topbar');
+const sw=document.createElement('div');sw.className='lng';sw.innerHTML='<button type="button" data-l="en">EN</button><button type="button" data-l="ar">عربي</button>';
+tb.appendChild(sw);
+function apply(){document.documentElement.setAttribute('data-lang',LANG);document.documentElement.lang=LANG;window.LANG=LANG;
+ sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
+ try{localStorage.setItem('ksa_lang',LANG)}catch(e){}}
+function setLang(l){if(l===LANG&&mo.__on)return;LANG=l;apply();busy=true;try{
+  if(l==='en'){/* restore static nodes, then re-render dynamic ones from code */
+   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())node(n);walk(document.body)}
+  }finally{busy=false}
+ try{drawLabels();refresh();drawPicks();const m=document.querySelector('#pm2.on');setMode&&0}catch(e){}
+ walk(document.body)}
+sw.onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)};
+apply();start();mo.__on=1;if(LANG==='ar'){try{drawLabels();refresh()}catch(e){}walk(document.body)}
 })();
 </script>
 </body></html>
