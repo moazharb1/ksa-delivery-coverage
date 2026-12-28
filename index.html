@@ -817,7 +817,7 @@ tr.click:hover td{background:var(--accent-soft)}
 @media (max-width:820px){.topbar .vsw{margin-left:0;min-width:100%}.wrap{grid-template-columns:1fr}}
 </style>
 <div class="wrap">
-<header class="topbar"><b class="tt">KSA Delivery Coverage<small style="font-weight:400;opacity:.75;font-size:12px;margin-left:4px">Premium Food Company</small></b><div class="vsw" role="tablist" aria-label="Design version"><button id="v1" role="tab">Version 1<small>Classic design</small></button><button id="v2" class="on" role="tab">Version 2<small>New design</small></button></div></header>
+<header class="topbar"><b class="tt">KSA Delivery Coverage<small style="font-weight:400;opacity:.75;font-size:12px;margin-left:4px">Premium Food Company</small></b></header>
 <aside class="rail">
  <div>
   <h1>KSA Delivery Coverage</h1>
@@ -887,27 +887,13 @@ tr.click:hover td{background:var(--accent-soft)}
   <table id="btab"><thead></thead><tbody></tbody></table>
  </div>
  <div id="pbox">
-  <p class="lbl">Where to open next · all brands</p>
-  <p class="note">Ranked by uncovered residential area inside a new 5 km circle (all brands combined). Industrial zones, airports and far outskirts are excluded. Area is a proxy, not population, so check each spot against your order and demand data.</p>
-  <div id="picks"></div>
-  <p class="lbl" style="margin-top:12px">Suggest spots by</p>
+  <p class="lbl">Suggested new spots</p>
   <div class="vsw" style="min-width:0;margin-bottom:10px"><button id="pm1" class="on" type="button">Coverage gaps</button><button id="pm2" type="button">Restaurant demand</button></div>
+  <p class="note">Ranked by uncovered residential area inside a new 5 km circle (all brands combined). Industrial zones, airports and far outskirts are excluded. Area is a proxy, not population, so check each spot against your order and demand data.</p>
+  <button id="showPk" class="btn" type="button" style="width:100%;margin:2px 0 10px;background:var(--pick);color:#fff;border-color:var(--pick)">Show suggested spots on the map</button>
+  <div id="picks"></div>
  </div>
- <div>
-  <p class="lbl">Branches <span id="brn"></span></p>
-  <table id="ltab"><thead><tr><th>Location</th><th class="n">Districts</th><th class="n">Overlap</th></tr></thead><tbody></tbody></table>
-  <p class="note" style="margin-top:8px">Overlap = other selected branches within 10 km, so their 5 km circles intersect. High overlap means shared customers.</p>
- </div>
- <div>
-  <p class="lbl">Placement notes</p>
-  <ul class="plain">
-   <li>Solid pins are your exact Google Maps locations. Hollow pins are approximate because that row had no pin: they sit at the middle of the district (Dammam at the city centre).</li>
-   <li>Approximate today: Dammam, Jeddah Al Baghdadiyah, Al Hamdaniyah, Al Samer, Al Yaqoot, Al Khalidiyah, Riyadh Al Rawabi and Dhahrat Laban.</li>
-   <li>Where one brand had no pin but another brand had a pin for the same branch name (for example Baytoti Sari), the pin is shared.</li>
-   <li>Pins within 300 m of each other count as one kitchen. Same name but far apart stays separate, for example RR Al Marwah and RR Al Awali.</li>
-   <li>HS ONLY and unnamed rows that had a pin are on the map, named after the district they sit in. Town Square and NOT OPERATING rows had no pin and are left off.</li>
-  </ul>
- </div>
+ <div hidden><span id="brn"></span><table id="ltab"><tbody></tbody></table></div>
 </aside>
 <div class="mapbox">
  <div id="map" role="application" aria-label="Map of districts with branch delivery circles"></div>
@@ -1223,11 +1209,8 @@ function setMode(m){MODE=m;document.getElementById('pm1').classList.toggle('on',
  if(m===2){t.textContent='Where to open next · restaurant demand';n.textContent='Ranked by delivery demand: total HungerStation rating counts of restaurants within 2 km (a proxy for how much people order there, not PFC sales). Spots are at least 4 km from any PFC branch and 5 km apart. Not Google data: no $$ or Google reviews. Check rent and the exact site before deciding.'}
  else{t.textContent='Where to open next · coverage gaps';n.textContent=n.dataset.v1}
  showPicks=true;document.getElementById('tPicks').checked=true;pk.addTo(map);drawPicks();refresh()}
-function setVer(v){VER=v;document.getElementById('v1').classList.toggle('on',v===1);document.getElementById('v2').classList.toggle('on',v===2);
- document.getElementById('ui2').disabled=(v===1);setTimeout(()=>map.invalidateSize(),50)}
 document.getElementById('pm1').onclick=()=>setMode(1);document.getElementById('pm2').onclick=()=>setMode(2);
 (function(){const n=document.querySelector('#pbox .note');n.dataset.v1=n.textContent})();
-document.getElementById('v1').onclick=()=>setVer(1);document.getElementById('v2').onclick=()=>setVer(2);
 document.getElementById('tPicks').onchange=e=>{showPicks=e.target.checked;showPicks&&city!=='ALL'?pk.addTo(map):pk.remove()};
 setCity('Riyadh');drawLabels();
 fetch('malls.json').then(r=>r.json()).then(j=>{MALLS=j;drawMalls()}).catch(()=>{});
@@ -1266,40 +1249,36 @@ document.getElementById('tLm').onchange=async e=>{const o=document.getElementByI
 document.querySelectorAll('.lmT').forEach(x=>x.onchange=draw);map.on('moveend',draw);
 const st=document.createElement('style');st.textContent='.lmd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}';document.head.appendChild(st);})();
 
-(function(){
-/* street-map links + new-city suggestions */
-const ctl=L.control({position:'topleft'});
-ctl.onAdd=()=>{const d=L.DomUtil.create('div','');d.id='stl';d.innerHTML='<a id="stO" target="_blank" rel="noopener">Street map ↗</a><a id="stG" target="_blank" rel="noopener">Google Maps ↗</a>';L.DomEvent.disableClickPropagation(d);return d};ctl.addTo(map);
-const up=()=>{const c=map.getCenter(),z=map.getZoom();document.getElementById('stO').href='https://www.openstreetmap.org/#map='+z+'/'+c.lat.toFixed(5)+'/'+c.lng.toFixed(5);document.getElementById('stG').href='https://www.google.com/maps/@'+c.lat.toFixed(5)+','+c.lng.toFixed(5)+','+z+'z'};
-map.on('moveend',up);up();
-const st=document.createElement('style');st.textContent='#stl{display:flex;flex-direction:column;gap:4px;margin-top:6px}#stl a{background:#fff;color:#0b6b5b;font:600 12px/1 system-ui,sans-serif;padding:8px 10px;border-radius:10px;box-shadow:0 4px 14px rgba(8,47,41,.2);text-decoration:none;white-space:nowrap}#stl a:hover{background:#e8f3f0}#ncBox .nc{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line,#dfe6e4);border-radius:12px;margin-bottom:6px;cursor:pointer;background:#fff}#ncBox .nc:hover{border-color:#e2661f}#ncBox .nc b{font-size:14px}#ncBox .nc small{display:block;color:var(--muted,#667);font-size:12px;margin-top:2px}#ncBox .nr{flex:none;width:24px;height:24px;border-radius:50%;background:#e2661f;color:#fff;font:700 12px/24px system-ui;text-align:center}#ncAll{margin:2px 0 6px;padding:8px 12px;border-radius:10px;border:1px solid #0b6b5b;background:#fff;color:#0b6b5b;font-weight:600;cursor:pointer}#ncAll.on{background:#0b6b5b;color:#fff}';document.head.appendChild(st);
-const anchor=document.getElementById('pbox');const box=document.createElement('div');box.id='ncBox';
-box.innerHTML='<p class="lbl">New cities · no PFC branch yet</p><p class="note">Ranked by delivery restaurants on HungerStation. Each city shows its best opening spot by restaurant demand (a proxy for ordering, not PFC sales). Click a city to open its spots.</p><button id="ncAll" type="button">Show all new-city spots on the map</button><div id="ncList"></div>';
-anchor.parentNode.insertBefore(box,anchor);
-const nc=L.layerGroup();let NC=[],all=false;
-function build(X){
- NC=Object.keys(X).filter(c=>I[c]&&I[c].branch===false&&X[c].length).map(c=>{const h=(I[c].hs||[])[0]||{};return {c,top:X[c][0],all:X[c],r:h.restaurants||0,a:h.asian||0,p:(I[c].pop||[{}])[0].n||0}}).sort((a,b)=>b.r-a.r);
- const list=document.getElementById('ncList');list.innerHTML='';
- NC.forEach((o,i)=>{const e=document.createElement('div');e.className='nc';e.tabIndex=0;
-  e.innerHTML='<span class="nr">'+(i+1)+'</span><div><b>'+o.c+'</b><small>'+o.r.toLocaleString()+' delivery restaurants ('+o.a+' Asian) · pop. '+(o.p/1000).toFixed(0)+'k'+(o.top.mall?' · best spot near '+o.top.mall:'')+'</small></div>';
-  e.onclick=async()=>{await setCity(o.c,false);setMode(2);map.setView([o.top.lat,o.top.lon],12)};
-  e.onkeydown=ev=>{if(ev.key==='Enter')e.onclick()};list.appendChild(e)});
- nc.clearLayers();NC.forEach(o=>o.all.slice(0,3).forEach((p,k)=>{L.circle([p.lat,p.lon],{radius:5000,color:'#e2661f',weight:1,fillColor:'#e2661f',fillOpacity:.1}).addTo(nc);
-  L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:'<div class="num" style="box-shadow:0 0 0 2px #fff">'+(k+1)+'</div>',iconSize:[24,24],iconAnchor:[12,12]})}).bindTooltip(o.c+' · spot '+(k+1)+' · demand '+p.idx+'/100'+(p.mall?' · near '+p.mall:'')).addTo(nc)}));
-}
-document.getElementById('ncAll').onclick=function(){all=!all;this.classList.toggle('on',all);this.textContent=all?'Hide new-city spots':'Show all new-city spots on the map';if(all){nc.addTo(map);const b=L.latLngBounds([]);NC.forEach(o=>o.all.slice(0,3).forEach(p=>b.extend([p.lat,p.lon])));if(b.isValid())map.fitBounds(b.pad(.15))}else map.removeLayer(nc)};
-fetch('x2.json').then(r=>r.json()).then(build).catch(()=>{});
-})();
+
 </script>
 
 
+<script>
+(function(){
+/* one design, smoother suggested spots, compact city info */
+const _sc=setCity,_cc=cityCard;let auto=false;
+const $=i=>document.getElementById(i);
+function quiet(m){setMode(m);showPicks=false;$('tPicks').checked=false;pk.remove()}
+function fitPicks(){const P=PKS();if(P.length)map.fitBounds(L.latLngBounds(P.map(p=>[p.lat,p.lon])).pad(.3),{maxZoom:12})}
+setCity=async function(c,fit){await _sc(c,fit);if(c==='ALL')return;
+ const nb=I[c]&&I[c].branch===false;
+ if(nb&&X2[c]&&X2[c].length&&MODE!==2){auto=true;quiet(2)}
+ else if(!nb&&auto){auto=false;quiet(1)}
+ else drawPicks()};
+cityCard=function(){_cc();const el=$('cityCard');if(el&&el.innerHTML&&!el.querySelector('details'))el.innerHTML='<details><summary>City info · income, restaurants</summary>'+el.innerHTML+'</details>'};
+$('showPk').onclick=()=>{showPicks=true;$('tPicks').checked=true;pk.addTo(map);drawPicks();fitPicks()};
+$('tPicks').addEventListener('change',e=>{if(e.target.checked)fitPicks()});
+$('pm1').addEventListener('click',()=>{auto=false;setTimeout(fitPicks,60)});$('pm2').addEventListener('click',()=>{auto=false;setTimeout(fitPicks,60)});
+const st=document.createElement('style');st.textContent='#cityCard details{margin-top:2px}#cityCard summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--accent);padding:4px 0;list-style:none}#cityCard summary::before{content:"ⓘ ";}#cityCard details[open] summary{margin-bottom:6px}.rail{scroll-behavior:smooth}.rail>div{transition:box-shadow .15s}#picks .pick{cursor:pointer}';document.head.appendChild(st);
+cityCard();
+})();
+</script>
 <script>
 /* Hosted version: street basemap + live OpenStreetMap places (needs a normal website, not the artifact viewer) */
 (function(){
 map.createPane('lbl');map.getPane('lbl').style.zIndex=450;map.getPane('lbl').style.pointerEvents='none';
 const CARTO='https://{s}.basemaps.cartocdn.com/rastertiles/',opt={subdomains:'abcd',maxZoom:19,detectRetina:true};
 const B={
- streets:{n:'Streets',base:L.tileLayer(CARTO+'voyager_nolabels/{z}/{x}/{y}{r}.png',opt),top:L.tileLayer(CARTO+'voyager_only_labels/{z}/{x}/{y}{r}.png',{...opt,pane:'lbl'})},
  osm:{n:'OSM',base:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19})},
  sat:{n:'Satellite',base:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}),top:L.tileLayer(CARTO+'dark_only_labels/{z}/{x}/{y}{r}.png',{...opt,pane:'lbl'})},
  none:{n:'None'}};
@@ -1307,7 +1286,7 @@ let cur=null;
 function setBase(k){if(cur){[B[cur].base,B[cur].top].forEach(l=>l&&map.hasLayer(l)&&map.removeLayer(l))}cur=k;if(B[k].base){B[k].base.addTo(map).bringToBack()}if(B[k].top)B[k].top.addTo(map);
  document.querySelectorAll('#bmSel button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));try{localStorage.setItem('ksa_base',k)}catch(e){}}
 const ctl=L.control({position:'topleft'});ctl.onAdd=()=>{const d=L.DomUtil.create('div','');d.id='bmSel';d.innerHTML=Object.keys(B).map(k=>'<button type="button" data-k="'+k+'">'+B[k].n+'</button>').join('');L.DomEvent.disableClickPropagation(d);d.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)setBase(k)};return d};ctl.addTo(map);
-let k0='streets';try{k0=localStorage.getItem('ksa_base')||'streets'}catch(e){}if(!B[k0])k0='streets';setBase(k0);
+let k0='none';try{k0=localStorage.getItem('ksa_base')||'none'}catch(e){}if(!B[k0])k0='none';setBase(k0);
 const st=document.createElement('style');st.textContent='#bmSel{display:flex;background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(8,47,41,.2);overflow:hidden;margin-top:6px}#bmSel button{border:0;background:#fff;padding:8px 11px;font:600 12px system-ui;cursor:pointer;color:#33423f}#bmSel button.on{background:#0b6b5b;color:#fff}#poiOpt label{font-size:13px}';document.head.appendChild(st);
 const at=document.createElement('div');at.style.cssText='position:absolute;left:6px;bottom:4px;z-index:500;background:rgba(255,255,255,.8);font:10px system-ui;padding:1px 5px;border-radius:4px';at.innerHTML='© OpenStreetMap contributors · © CARTO · Esri';document.querySelector('.mapbox,#map').appendChild(at);
 
