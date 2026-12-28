@@ -945,8 +945,11 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 const canvas=L.canvas({padding:0.3,tolerance:3});
 const map=L.map('map',{preferCanvas:true,renderer:canvas,zoomControl:true,attributionControl:false,minZoom:5}).setView([24,45],6);
 const cityLocs=c=>Object.keys(D.loc).filter(l=>c==='ALL'||D.loc[l].city===c);
-function selLocs(c=city){const s=new Set([...sel].flatMap(b=>D.brands[b]));return cityLocs(c).filter(l=>s.has(l))}
-function brandLocs(b,c){return D.brands[b].filter(l=>D.loc[l].city===c)}
+const SA=new Set(),AT={};BR.forEach(b=>D.brands[b].forEach(l=>(AT[l]=AT[l]||new Set()).add(b)));
+const RIV={'Baytoti':'Maki House','Maki House':'Baytoti'};
+const BL=b=>SA.has(b)&&RIV[b]?D.brands[b].filter(l=>!AT[l].has(RIV[b])):D.brands[b];
+function selLocs(c=city){const s=new Set([...sel].flatMap(BL));return cityLocs(c).filter(l=>s.has(l))}
+function brandLocs(b,c){return BL(b).filter(l=>D.loc[l].city===c)}
 const C=()=>D.cities[city];
 const REGINC={"Riyadh":14990,"Makkah":10141,"Madinah":9723,"Qassim":10081,"Eastern Province":11775,"Asir":11264,"Tabuk":11127,"Hail":9269,"Northern Borders":12868,"Jazan":10763,"Najran":7969,"Bahah":11348,"Jawf":10686},REGINC_NAT=11839;
 const incOf=cn=>REGINC[I[cn].region]||null;
@@ -994,7 +997,7 @@ function drawLabels(){
 map.on('zoomend moveend',drawLabels);
 map.on('zoomend',()=>{if(city!=='ALL'||map.getZoom()<10)return;const c=map.getCenter();
  const hit=CITIES.filter(cn=>cityBounds[cn].contains(c)).sort((a,b)=>(popOf(b)||0)-(popOf(a)||0))[0];if(hit)setCity(hit,false)});
-const selAt=l=>[...sel].filter(b=>D.brands[b].includes(l));
+const selAt=l=>[...sel].filter(b=>BL(b).includes(l));
 const selName=()=>!sel.size?'no brand':sel.size===BR.length?'all brands':[...sel].join(' + ');
 const short=l=>city==='ALL'?l:l.split(' · ')[1];
 function fitCity(){
@@ -1186,7 +1189,7 @@ function cityCard(){
 }
 function chips(){const c=document.getElementById('chips');c.innerHTML='';
  BR.forEach(b=>{const el=document.createElement('button');el.className='chip';el.setAttribute('aria-pressed',sel.has(b));
-  const n=city==='ALL'?D.brands[b].length:brandLocs(b,city).length;
+  const n=city==='ALL'?BL(b).length:brandLocs(b,city).length;
   el.innerHTML=`<i style="background:${COL[b]}"></i>${b} <small style="opacity:.7">${n}</small>`;
   el.onclick=()=>{sel.has(b)?sel.delete(b):sel.add(b);refresh()};c.appendChild(el)});
  const a=document.createElement('button');a.className='btn';a.textContent='Select all';a.onclick=()=>{sel=new Set(BR);refresh()};
@@ -1333,6 +1336,27 @@ async function load(){if(!on())return;if(map.getZoom()<14){msg('Zoom in to stree
 document.getElementById('tPoi').onchange=e=>{document.getElementById('poiOpt').style.display=e.target.checked?'grid':'none';if(e.target.checked){lg.addTo(map);load()}else map.removeLayer(lg)};
 document.querySelectorAll('.poiT').forEach(x=>x.onchange=()=>{draw();load()});
 map.on('moveend',()=>{if(!on())return;clearTimeout(tm);tm=setTimeout(()=>{draw();load()},700)});
+})();
+</script>
+
+<script>
+(function(){
+/* stand-alone vs all locations, per brand */
+const _ch=chips;
+const box=document.createElement('div');box.id='saBox';document.getElementById('chips').after(box);
+function inCity(b){return D.brands[b].filter(l=>city==='ALL'||D.loc[l].city===city)}
+function alone(b){return inCity(b).filter(l=>!AT[l].has(RIV[b])).length}
+function renderSA(){
+ box.innerHTML='';
+ [...sel].filter(b=>RIV[b]).forEach(b=>{const tot=inCity(b).length,al=alone(b),on=SA.has(b);
+  const d=document.createElement('div');d.className='sa';
+  d.innerHTML='<div class="sat"><i style="background:'+COL[b]+'"></i><b>'+b+'</b><span>Show:</span></div><div class="sab"><button type="button" data-m="all" class="'+(on?'':'on')+'">All locations <small>'+tot+'</small></button><button type="button" data-m="alone" class="'+(on?'on':'')+'">Stand-alone only <small>'+al+'</small></button></div><p>Stand-alone = spots with '+b+' but no '+RIV[b]+'.</p>';
+  d.querySelector('[data-m=all]').onclick=()=>{SA.delete(b);refresh()};
+  d.querySelector('[data-m=alone]').onclick=()=>{SA.add(b);refresh()};
+  box.appendChild(d)})}
+chips=function(){_ch();renderSA()};
+const _lb=document.getElementById('chips');
+const st=document.createElement('style');st.textContent='#saBox{display:flex;flex-direction:column;gap:8px;margin-top:10px}#saBox .sa{border:1.5px solid var(--accent-soft,#cfe6e0);background:#f6fbf9;border-radius:14px;padding:10px 12px}#saBox .sat{display:flex;align-items:center;gap:7px;font-size:13px;margin-bottom:7px}#saBox .sat i{width:10px;height:10px;border-radius:50%}#saBox .sat span{margin-left:auto;color:var(--muted);font-size:12px}#saBox .sab{display:grid;grid-template-columns:1fr 1fr;gap:6px}#saBox .sab button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 6px;font:600 12.5px system-ui;cursor:pointer;color:#33423f;transition:all .15s}#saBox .sab button small{opacity:.7;margin-left:3px}#saBox .sab button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(11,107,91,.25)}#saBox p{margin:7px 0 0;font-size:11.5px;color:var(--muted);line-height:1.35}';document.head.appendChild(st);
 })();
 </script>
 </body></html>
