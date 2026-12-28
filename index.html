@@ -1309,9 +1309,9 @@ const B={
  none:{n:'None'}};
 let cur=null;
 function setBase(k){if(cur){[B[cur].base,B[cur].top].forEach(l=>l&&map.hasLayer(l)&&map.removeLayer(l))}cur=k;if(B[k].base){B[k].base.addTo(map).bringToBack()}if(B[k].top)B[k].top.addTo(map);
- document.querySelectorAll('#bmSel button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));try{localStorage.setItem('ksa_base',k)}catch(e){}}
+ document.querySelectorAll('#bmSel button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));try{localStorage.setItem('ksa_base2',k)}catch(e){}}
 const ctl=L.control({position:'topleft'});ctl.onAdd=()=>{const d=L.DomUtil.create('div','');d.id='bmSel';d.innerHTML=Object.keys(B).map(k=>'<button type="button" data-k="'+k+'">'+B[k].n+'</button>').join('');L.DomEvent.disableClickPropagation(d);d.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)setBase(k)};return d};ctl.addTo(map);
-let k0='none';try{k0=localStorage.getItem('ksa_base')||'none'}catch(e){}if(!B[k0])k0='none';setBase(k0);
+let k0='osm';try{k0=localStorage.getItem('ksa_base2')||'osm'}catch(e){}if(!B[k0])k0='osm';setBase(k0);
 const st=document.createElement('style');st.textContent='#bmSel{display:flex;background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(8,47,41,.2);overflow:hidden;margin-top:6px}#bmSel button{border:0;background:#fff;padding:8px 11px;font:600 12px system-ui;cursor:pointer;color:#33423f}#bmSel button.on{background:#0b6b5b;color:#fff}#poiOpt label{font-size:13px}';document.head.appendChild(st);
 const at=document.createElement('div');at.style.cssText='position:absolute;left:6px;bottom:4px;z-index:500;background:rgba(255,255,255,.8);font:10px system-ui;padding:1px 5px;border-radius:4px';at.innerHTML='© OpenStreetMap contributors · © CARTO · Esri';document.querySelector('.mapbox,#map').appendChild(at);
 
