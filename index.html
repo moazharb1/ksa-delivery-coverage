@@ -1472,4 +1472,51 @@ sw.onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)};
 apply();start();mo.__on=1;if(LANG==='ar'){try{drawLabels();refresh()}catch(e){}walk(document.body)}
 })();
 </script>
+<style id="darkfix">
+html[data-theme=dark]{color-scheme:dark;--bg:#0e1412;--panel:#18211e;--ink:#e9eeeb;--muted:#a3aea9;--line:#2f3b37;--land:#1d2623;--landline:#3b4944;--accent:#4fc2ac;--accent-soft:#1f3d36;--pick:#f08a4b;--good:#4fb37a;--part:#e3ad4a;--gap:#e0675a}
+html[data-theme=dark] body{background:var(--bg);color:var(--ink)}
+html[data-theme=dark] .rail>div{box-shadow:none}
+html[data-theme=dark] .chip,html[data-theme=dark] select.citysel,html[data-theme=dark] #pbox .vsw button,html[data-theme=dark] .note,html[data-theme=dark] .ccard .m,html[data-theme=dark] #lmOpt,html[data-theme=dark] #restOpt,html[data-theme=dark] #restCat,html[data-theme=dark] #distCtl,html[data-theme=dark] .toggles>label,html[data-theme=dark] #saBox .sab button{background:#212c28;color:var(--ink)}
+html[data-theme=dark] #csearch{background-color:#212c28;color:var(--ink)}html[data-theme=dark] #csearch:focus{background-color:#26332f}html[data-theme=dark] #csearch::placeholder{color:#7f8c87}
+html[data-theme=dark] select,html[data-theme=dark] input,html[data-theme=dark] option{color:var(--ink)}html[data-theme=dark] option,html[data-theme=dark] optgroup{background:#18211e}
+html[data-theme=dark] .chip[aria-pressed=true],html[data-theme=dark] #pbox .vsw button.on,html[data-theme=dark] #saBox .sab button.on{background:var(--accent);border-color:var(--accent);color:#06251f}
+html[data-theme=dark] .toggles>label:hover{background:#26332f;border-color:#3f6a60}html[data-theme=dark] .toggles>label:has(input:checked){background:#1f3d36;border-color:#3f6a60}
+html[data-theme=dark] .toggles>label>input[type=checkbox]{background:#46534e}html[data-theme=dark] .toggles>label>input[type=checkbox]:checked{background:var(--accent)}
+html[data-theme=dark] .pick{background:#1d2824;border-color:var(--line)}html[data-theme=dark] .pick:hover{background:#2a2420;border-color:var(--pick)}
+html[data-theme=dark] .kpi.g{background:#1c3a2a}html[data-theme=dark] .kpi.p{background:#3b3219}html[data-theme=dark] .kpi.x{background:#3d211d}
+html[data-theme=dark] #saBox .sa{background:#1d2824;border-color:var(--accent-soft)}html[data-theme=dark] #saBox .sab button small{color:var(--muted)}
+html[data-theme=dark] .rail::-webkit-scrollbar-thumb{background:#3b4944}
+html[data-theme=dark] .legend,html[data-theme=dark] #legbtn,html[data-theme=dark] .hint,html[data-theme=dark] #cres{background:var(--panel)!important;color:var(--ink)!important}
+html[data-theme=dark] .btn{background:#212c28;color:var(--ink)}html[data-theme=dark] .btn:hover{background:var(--accent-soft)}
+html[data-theme=dark] table,html[data-theme=dark] td,html[data-theme=dark] th{color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] a{color:var(--accent)}
+html[data-theme=dark] .leaflet-container{background:var(--land);color:var(--ink)}
+html[data-theme=dark] .leaflet-popup-content-wrapper,html[data-theme=dark] .leaflet-popup-tip{background:var(--panel);color:var(--ink)}
+html[data-theme=dark] .leaflet-tooltip{background:var(--panel);color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] .leaflet-tooltip-top:before{border-top-color:var(--panel)}html[data-theme=dark] .leaflet-tooltip-bottom:before{border-bottom-color:var(--panel)}html[data-theme=dark] .leaflet-tooltip-left:before{border-left-color:var(--panel)}html[data-theme=dark] .leaflet-tooltip-right:before{border-right-color:var(--panel)}
+html[data-theme=dark] .leaflet-bar a,html[data-theme=dark] .leaflet-bar a:hover{background:var(--panel);color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] .leaflet-control-attribution{background:rgba(24,33,30,.8)!important;color:var(--muted)}
+html[data-theme=dark] .leaflet-tooltip.dlab{background:transparent;border:0;color:var(--muted);box-shadow:none}html[data-theme=dark] .leaflet-tooltip.dlab,html[data-theme=dark] .dlab{text-shadow:0 0 3px #0e1412,0 0 3px #0e1412}
+html[data-theme=dark] #bmSel{background:var(--panel)}html[data-theme=dark] #bmSel button{background:var(--panel);color:var(--ink)}html[data-theme=dark] #bmSel button.on{background:var(--accent);color:#06251f}
+html[data-theme=dark][data-base=osm] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.8)}
+.thm{border:0;background:rgba(255,255,255,.16);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;display:grid;place-items:center;transition:background .15s}
+.thm:hover{background:rgba(255,255,255,.28)}
+.topbar .lng{margin-left:auto}.topbar .lng+.thm{margin-left:0}
+</style>
+<script>
+(function(){
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+let saved=null;try{saved=localStorage.getItem('ksa_theme')}catch(e){}
+const cur=()=>saved||(mq.matches?'dark':'light');
+const b=document.createElement('button');b.type='button';b.className='thm';b.title='Dark / light';b.setAttribute('aria-label','Dark / light');
+function apply(){const t=cur();document.documentElement.setAttribute('data-theme',t);b.textContent=t==='dark'?'☀':'☾';b.title=t==='dark'?'Light mode':'Dark mode'}
+b.onclick=()=>{saved=cur()==='dark'?'light':'dark';try{localStorage.setItem('ksa_theme',saved)}catch(e){}apply()};
+const tb=document.querySelector('.topbar');if(tb)tb.appendChild(b);
+mq.addEventListener&&mq.addEventListener('change',()=>{if(!saved)apply()});
+apply();
+/* flag the street basemap so its tiles can be darkened */
+const setB=()=>{let k='osm';try{k=localStorage.getItem('ksa_base2')||'osm'}catch(e){}document.documentElement.setAttribute('data-base',k)};
+setB();document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#bmSel'))setTimeout(setB,50)});
+})();
+</script>
 </body></html>
