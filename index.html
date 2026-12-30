@@ -1319,22 +1319,22 @@ const T={mosque:{q:'nwr["amenity"="place_of_worship"]["religion"="muslim"]',c:'#
 const MIR=['https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 const lg=L.layerGroup(),rend=L.canvas({padding:.3}),cache=new Map();let tm=null,seq=0;
 const lab=document.getElementById('tMalls').closest('label');
-const wrap=document.createElement('div');wrap.innerHTML='<label><input type="checkbox" id="tPoi"> More places · live from OpenStreetMap</label><div id="poiOpt" style="display:none;grid-template-columns:1fr 1fr;gap:2px 10px;padding:2px 8px 6px 34px">'+Object.keys(T).map((k,i)=>'<label><input type="checkbox" class="poiT" data-t="'+k+'"'+(i<2?' checked':'')+'> <i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+T[k].c+'"></i> '+T[k].n+'s</label>').join('')+'<small id="poiMsg" style="grid-column:1/-1;color:#667">Zoom in to street level (zoom 14+) to load places.</small></div>';
-lab.parentNode.insertBefore(wrap,lab.nextSibling);
-const on=()=>document.getElementById('tPoi').checked,msg=t=>{document.getElementById('poiMsg').textContent=t};
+const lmo=document.getElementById('lmOpt');
+lmo.insertAdjacentHTML('beforeend','<small style="grid-column:1/-1;color:var(--muted);margin-top:6px">Live from OpenStreetMap · zoom in to street level</small>'+Object.keys(T).map(k=>'<label><input type="checkbox" class="poiT" data-t="'+k+'"> <i class="lmd" style="background:'+T[k].c+'"></i>'+({mosque:'Mosques',food:'Restaurants & cafes',shop:'Supermarkets',pharm:'Pharmacies',bank:'Banks & ATMs',fuel:'Fuel stations'})[k]+'</label>').join('')+'<small id="poiMsg" style="grid-column:1/-1;color:var(--muted);display:none"></small>');
+const on=()=>document.getElementById('tLm').checked&&act().length>0,msg=t=>{const m=document.getElementById('poiMsg');m.style.display=t?'block':'none';m.textContent=t};
 const act=()=>[...document.querySelectorAll('.poiT')].filter(x=>x.checked).map(x=>x.dataset.t);
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function cells(){const b=map.getBounds(),s=.02,r=[];for(let la=Math.floor(b.getSouth()/s);la<=Math.floor(b.getNorth()/s);la++)for(let lo=Math.floor(b.getWest()/s);lo<=Math.floor(b.getEast()/s);lo++)r.push([la,lo]);return r}
 function draw(){lg.clearLayers();const A=act();cells().forEach(([la,lo])=>A.forEach(t=>{(cache.get(la+'|'+lo+'|'+t)||[]).forEach(p=>{L.circleMarker([p[0],p[1]],{renderer:rend,radius:t==='mosque'?5:4.5,color:'#fff',weight:1,fillColor:T[t].c,fillOpacity:.95}).bindTooltip(esc(p[2]||T[t].n)+' · '+T[t].n).addTo(lg)})}))}
 async function q(body){for(const m of MIR){try{const r=await fetch(m,{method:'POST',body:'data='+encodeURIComponent(body)});if(r.ok)return await r.json()}catch(e){}}throw 0}
-async function load(){if(!on())return;if(map.getZoom()<14){msg('Zoom in to street level (zoom 14+) to load places.');lg.clearLayers();return}
+async function load(){if(!on()){lg.clearLayers();return}if(map.getZoom()<14){msg('Zoom in to street level (zoom 14+) to load places.');lg.clearLayers();return}
  const cs=cells();if(cs.length>16){msg('Zoom in a bit more.');return}const my=++seq;let fail=0;
  for(const [la,lo] of cs)for(const t of act()){const key=la+'|'+lo+'|'+t;if(cache.has(key))continue;const s=.02,bb=[la*s,lo*s,(la+1)*s,(lo+1)*s].map(x=>+x.toFixed(4)).join(',');
   try{const j=await q('[out:json][timeout:25];('+T[t].q+'('+bb+'););out center tags 300;');cache.set(key,j.elements.map(e=>[e.lat||e.center&&e.center.lat,e.lon||e.center&&e.center.lon,(e.tags&&(e.tags['name:en']||e.tags.name))||'']).filter(p=>p[0]))}catch(e){fail++}
   if(my!==seq)return;draw()}
  draw();msg(fail?'Some places did not load (public OpenStreetMap server is busy). Pan or toggle to retry.':'Places from OpenStreetMap. Coverage varies by area.')}
-document.getElementById('tPoi').onchange=e=>{document.getElementById('poiOpt').style.display=e.target.checked?'grid':'none';if(e.target.checked){lg.addTo(map);load()}else map.removeLayer(lg)};
-document.querySelectorAll('.poiT').forEach(x=>x.onchange=()=>{draw();load()});
+document.getElementById('tLm').addEventListener('change',e=>{if(e.target.checked){lg.addTo(map);load()}else map.removeLayer(lg)});
+document.querySelectorAll('.poiT').forEach(x=>x.onchange=()=>{lg.addTo(map);if(!act().length)msg('');draw();load()});
 map.on('moveend',()=>{if(!on())return;clearTimeout(tm);tm=setTimeout(()=>{draw();load()},700)});
 })();
 </script>
@@ -1363,7 +1363,7 @@ const st=document.createElement('style');st.textContent='#saBox{display:flex;fle
 (function(){
 /* EN / AR language switch: translates the page text in place, flips layout for Arabic */
 const DICT={
-'KSA Delivery Coverage':'تغطية التوصيل في السعودية','Premium Food Company':'الشركة المميزة للأغذية',
+'Live from OpenStreetMap · zoom in to street level':'مباشر من OpenStreetMap · قرّب لمستوى الشارع','Restaurants & cafes':'مطاعم ومقاهي','Supermarkets':'سوبرماركت','Pharmacies':'صيدليات','Banks & ATMs':'بنوك وصرافات','Fuel stations':'محطات وقود','Zoom in to street level (zoom 14+) to load places.':'قرّب لمستوى الشارع (14+) لتحميل الأماكن.','Zoom in a bit more.':'قرّب أكثر.','KSA Delivery Coverage':'تغطية التوصيل في السعودية','Premium Food Company':'الشركة المميزة للأغذية',
 '5 km delivery radius':'نطاق التوصيل 5 كم','Saudi cities':'مدينة سعودية','population and HungerStation market data':'بيانات السكان وسوق هنقرستيشن',
 'Search city':'ابحث عن مدينة','Search city · ابحث عن مدينة (e.g. Hail, حائل, Sakaka)':'ابحث عن مدينة (مثال: حائل، سكاكا)','No city found':'لا توجد مدينة بهذا الاسم',
 'City info · income, restaurants':'معلومات المدينة · الدخل والمطاعم',
