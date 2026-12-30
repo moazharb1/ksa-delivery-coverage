@@ -1239,7 +1239,7 @@ document.getElementById('tPicks').onchange=e=>{showPicks=e.target.checked;showPi
 setCity('Jeddah');drawLabels();
 fetch('malls.json').then(r=>r.json()).then(j=>{MALLS=j;drawMalls()}).catch(()=>{});
 fetch('inc.json').then(r=>r.json()).then(j=>{INC=j;for(const k in _ic)delete _ic[k];restyleD();if(pickedD)showDistrict(pickedD)}).catch(()=>{});
-const restyle=()=>{restyleD();drawBranches();drawDist();drawPicks()};
+const restyle=()=>{if(!D.cities[city])return;restyleD();drawBranches();drawDist();drawPicks()};
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 (function(){let REST=null,rl=L.layerGroup().addTo(map);const on=()=>document.getElementById('tRest').checked,asia=()=>document.getElementById('tRestA').checked,cat=()=>document.getElementById('restCat').value;
